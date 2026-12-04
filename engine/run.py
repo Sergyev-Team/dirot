@@ -7,12 +7,14 @@ READY=bool(URL and TOK and PW)
 sys.path.insert(0,HERE); import state_tool
 def get(op):
     # הגיליון לפעמים איטי מאוד (Google) – מנסים שוב פעם אחת לפני שמוותרים
-    for i in range(2):
+    import time
+    for i in range(3):
         try:
-            with urllib.request.urlopen(URL+'?'+urllib.parse.urlencode({'t':TOK,'op':op}),timeout=150) as r: return json.loads(r.read())
+            req=urllib.request.Request(URL+'?'+urllib.parse.urlencode({'t':TOK,'op':op}),headers={'User-Agent':'Mozilla/5.0 (dirot-build)'})
+            with urllib.request.urlopen(req,timeout=90) as r: return json.loads(r.read())
         except Exception as e:
-            if i: raise
-            print('sheet slow (',op,str(e)[:80],') – retrying')
+            if i==2: raise
+            print('sheet slow (',op,str(e)[:80],') – retrying'); time.sleep(20)
 def post(body):
     req=urllib.request.Request(URL,data=json.dumps(dict(t=TOK,**body)).encode(),headers={'Content-Type':'text/plain'})
     with urllib.request.urlopen(req,timeout=120) as r: return json.loads(r.read())
