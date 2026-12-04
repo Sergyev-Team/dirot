@@ -437,6 +437,9 @@ function hookFrame(f) {
     }, true);
   } catch (e) {}
 }
+// מספר שמופיע בפרסומים, בפליירים ובהודעות ללקוח (החלטת משה 04/12: טל – 055-4664106). אחרת – המספר של הסוכן
+var PUB_PHONE = { talcohavi9: '055-4664106' };
+function pubPhone() { return D.me ? PUB_PHONE[D.me.slug] || D.me.phone || '' : ''; }
 // ממשק ללוחות שבתוך המסגרות: סוכן מקבל נתונים מסוננים במקום הסיסמה הראשית
 window.SG_AGENT = {
   get agentMode() { return !!D.me && !isAdmin(); },
@@ -444,7 +447,7 @@ window.SG_AGENT = {
   board: function (name) {
     return (Date.now() > S.exp && S.rt ? refresh() : Promise.resolve()).then(function () {
       return fetch(SB + '/functions/v1/agent-board', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + S.at, 'Content-Type': 'application/json' }, body: JSON.stringify({ board: name }) });
-    }).then(function (r) { return r.json(); }).then(function (j) { if (j.error) throw new Error(j.error); return j; });
+    }).then(function (r) { return r.json(); }).then(function (j) { if (j.error) throw new Error(j.error); if (j.agent && D.me && PUB_PHONE[D.me.slug]) j.agent.phone = PUB_PHONE[D.me.slug]; return j; });
   }
 };
 // ===== התאמה בין קונה לנכס (אותם כללים כמו בגיליון) =====

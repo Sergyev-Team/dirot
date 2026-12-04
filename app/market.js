@@ -113,7 +113,7 @@
     });
   }
   function slides(A) {
-    var c = A.client, R = calc(A), L = M.logo, ad = c.addr || 'הנכס', agent = D.me || {}, ph = String(agent.phone || ''), aName = agent.name || 'צוות סרגייב';
+    var c = A.client, R = calc(A), L = M.logo, ad = c.addr || 'הנכס', agent = D.me || {}, ph = String((window.pubPhone ? window.pubPhone() : '') || agent.phone || ''), aName = agent.name || 'צוות סרגייב';
     var month = new Intl.DateTimeFormat('he-IL', { month: 'long', year: 'numeric' }).format(new Date());
     var T = 'font-family:Assistant,Arial,sans-serif;direction:rtl;';
     var S = function (body, i, dark) { return '<div class="mkS" style="' + T + 'position:relative;width:1600px;height:900px;overflow:hidden;background:' + (dark ? C.dark : C.bg) + ';color:' + (dark ? '#fff' : C.dark) + '">' + body + (i ? '<div style="position:absolute;bottom:30px;right:70px;font-size:17px;color:' + (dark ? '#B4B2A9' : C.gray) + '">צוות סרגייב · ניתוח שוק ' + e(ad) + '</div><div style="position:absolute;bottom:30px;left:70px;font-size:17px;color:' + (dark ? '#B4B2A9' : C.gray) + '">' + i + '</div>' : '') + '</div>'; };
