@@ -116,7 +116,7 @@ def publish_boards(boards):
     import urllib.request
     body=json.dumps(dict(t=tok,op='boards',boards=boards),ensure_ascii=False,separators=(',',':')).encode()
     req=urllib.request.Request(url,data=body,headers={'Content-Type':'text/plain;charset=utf-8'})
-    try: print('boards published', urllib.request.urlopen(req,timeout=120).read()[:120])
+    try: print('boards published', urllib.request.urlopen(req,timeout=280).read()[:120])
     except Exception as e: print('boards publish failed', str(e)[:200])
 def sign_data():
     bs=json.load(open(S+'/buyers_snapshot.json'))
