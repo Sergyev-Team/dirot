@@ -2,7 +2,10 @@ name: build-site
 on:
   schedule:
     - cron: '*/10 * * * *'
+  # הגיליון מפעיל כל 15 דקות עם force=0 (בונה רק אם השתנה משהו). הפעלה רגילה – force=1
   workflow_dispatch:
+    inputs:
+      force: { type: string, default: '1' }
   push:
     branches: [main]
     paths: ['engine/**']
@@ -21,7 +24,7 @@ jobs:
       DIROT_PW: ${{ secrets.DIROT_PW }}
       DIROT_STATE: /tmp/dirot_state
       OG_CHANNEL: chrome
-      FORCE: ${{ github.event_name != 'schedule' && '1' || '0' }}
+      FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force || (github.event_name == 'push' && '1' || '0') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
