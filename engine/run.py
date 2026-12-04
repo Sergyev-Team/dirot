@@ -6,7 +6,13 @@ URL=os.environ.get('SHEET_URL',''); TOK=os.environ.get('SHEET_TOKEN',''); PW=os.
 READY=bool(URL and TOK and PW)
 sys.path.insert(0,HERE); import state_tool
 def get(op):
-    with urllib.request.urlopen(URL+'?'+urllib.parse.urlencode({'t':TOK,'op':op}),timeout=120) as r: return json.loads(r.read())
+    # הגיליון לפעמים איטי מאוד (Google) – מנסים שוב פעם אחת לפני שמוותרים
+    for i in range(2):
+        try:
+            with urllib.request.urlopen(URL+'?'+urllib.parse.urlencode({'t':TOK,'op':op}),timeout=150) as r: return json.loads(r.read())
+        except Exception as e:
+            if i: raise
+            print('sheet slow (',op,str(e)[:80],') – retrying')
 def post(body):
     req=urllib.request.Request(URL,data=json.dumps(dict(t=TOK,**body)).encode(),headers={'Content-Type':'text/plain'})
     with urllib.request.urlopen(req,timeout=120) as r: return json.loads(r.read())
@@ -27,7 +33,12 @@ def prepare():
     meta0=open(S+'/meta.json').read() if os.path.exists(S+'/meta.json') else ''
     open(S+'/.meta0','w').write(meta0)
     meta=json.load(open(S+'/meta.json')) if os.path.exists(S+'/meta.json') else {}
-    rows=get('table')['rows']; T=[];rem={}
+    try: rows=get('table')['rows']
+    except Exception as e:
+        # בדיקה אוטומטית (כל 15 דקות): אם הגיליון לא עונה, מדלגים בשקט – הבדיקה הבאה תנסה שוב
+        if os.environ.get('FORCE')=='1': raise
+        print('sheet not answering – skipping this check:',str(e)[:120]); out('build','false'); return
+    T=[];rem={}
     for i,r in enumerate(rows):
         r=list(r)+['']*(27-len(r))
         if not str(r[0]).strip(): continue
