@@ -165,15 +165,15 @@ textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border
 
 <div class="wrap">
   <div class="top">
-    <div class="brand"><h1>לוח <b>קונים</b></h1><span style="display:flex;gap:8px;align-items:center"><button type="button" id="sgnT" class="fltT">✍️ החתמות</button><span class="sync" id="sync">שמור בטלפון</span></span></div>
-    <div class="mode" role="group" aria-label="מצב"><button type="button" id="mB" aria-pressed="true">קונים</button><button type="button" id="mA" aria-pressed="false">🏠 לפי דירה</button></div>
+    <div class="brand"><h1>לוח <b>קונים</b></h1><span style="display:flex;gap:8px;align-items:center"><button type="button" id="sgnT" class="fltT">החתמות</button><span class="sync" id="sync">שמור בטלפון</span></span></div>
+    <div class="mode" role="group" aria-label="מצב"><button type="button" id="mB" aria-pressed="true">קונים</button><button type="button" id="mA" aria-pressed="false">לפי דירה</button></div>
     <div class="bar">
       <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="חיפוש לפי שם, טלפון או פרופיל" aria-label="חיפוש קונה">
       <button type="button" class="add buyersOnly" id="addBtn">+ קונה חדש</button>
     </div>
     <div class="chips buyersOnly qv" id="views" role="group" aria-label="תצוגה"></div>
-    <div class="ctl buyersOnly"><button type="button" id="asgT" class="advT" hidden aria-pressed="false">👥 שיוך לסוכן</button><button type="button" id="advT" class="advT" aria-expanded="false" aria-controls="adv">🔎 חיפוש מתקדם<span id="advN"></span></button>
-      <select id="sort" aria-label="מיון"><option value="fresh">🔥 החדשים קודם</option><option value="new">קשר אחרון – מהחדש</option><option value="old">קשר אחרון – מהישן</option><option value="rate">לפי דירוג</option></select></div>
+    <div class="ctl buyersOnly"><button type="button" id="asgT" class="advT" hidden aria-pressed="false">שיוך לסוכן</button><button type="button" id="advT" class="advT" aria-expanded="false" aria-controls="adv">חיפוש מתקדם<span id="advN"></span></button>
+      <select id="sort" aria-label="מיון"><option value="fresh">החדשים קודם</option><option value="new">קשר אחרון – מהחדש</option><option value="old">קשר אחרון – מהישן</option><option value="rate">לפי דירוג</option></select></div>
     <div class="actf buyersOnly" id="actf"></div>
     <div class="adv buyersOnly" id="adv" hidden>
       <div class="ag"><span class="al">חדרים</span><div class="chips" id="rmf" role="group" aria-label="חדרים"></div></div>
@@ -236,20 +236,20 @@ const msg=(name,link,pr)=>"שלום "+(name||"")+" 👋\nשמחים שקבענו
 let F=null;
 function open(b){F={name:(b&&b.name)||"",phone:(b&&b.phone)||"",props:[],fee:2,notes:""};drawNew();$D().showModal()}
 const $D=()=>document.getElementById("sgD"),$I=()=>document.getElementById("sgI");
-function tabs(on){return `<h3>✍️ החתמת לקוח</h3><div class="tb"><button type="button" class="b" data-v="new" aria-pressed="${on=="new"}">➕ טופס חדש</button><button type="button" class="b" data-v="list" aria-pressed="${on=="list"}">📄 טפסים שנשלחו</button></div>`}
+function tabs(on){return `<h3>החתמת לקוח</h3><div class="tb"><button type="button" class="b" data-v="new" aria-pressed="${on=="new"}">טופס חדש</button><button type="button" class="b" data-v="list" aria-pressed="${on=="list"}">טפסים שנשלחו</button></div>`}
 function bindTabs(){$I().querySelectorAll(".tb .b").forEach(x=>x.onclick=()=>x.dataset.v=="new"?drawNew():drawList())}
 function drawNew(){const A=(window.__KB&&window.__KB.APTS)||[];
  $I().innerHTML=tabs("new")+`
- <label>סוג טופס<select disabled><option>🔑 קונה – הזמנת שירותי תיווך לקניית נכס</option></select></label>
+ <label>סוג טופס<select disabled><option>קונה – הזמנת שירותי תיווך לקניית נכס</option></select></label>
  <div class="g2"><label>שם הלקוח<input id="sgN" value="${E(F.name)}"></label><label>טלפון<input id="sgP" type="tel" value="${E(F.phone)}"></label></div>
- <label>הוספת נכס מהלוח (מספר נכס או רחוב)</label><div class="ar"><input id="sgA" placeholder="למשל 416 או סוקולוב" autocomplete="off"><button type="button" class="b" id="sgAadd">➕ הוסף</button></div>
+ <label>הוספת נכס מהלוח (מספר נכס או רחוב)</label><div class="ar"><input id="sgA" placeholder="למשל 416 או סוקולוב" autocomplete="off"><button type="button" class="b" id="sgAadd">הוסף</button></div>
  <div class="sug" id="sgS"></div>
- <details><summary class="hint">או הוספת נכס ידנית (שלא בלוח)</summary><div class="g2" style="margin-top:6px"><label>כתובת מלאה<input id="sgMa" placeholder="רחוב, מספר, עיר, קומה"></label><label>מחיר<input id="sgMp" inputmode="numeric"></label></div><div class="g2"><label>סוג<input id="sgMt" value="דירה"></label><button type="button" class="b" id="sgMadd" style="align-self:end">➕ הוסף</button></div></details>
+ <details><summary class="hint">או הוספת נכס ידנית (שלא בלוח)</summary><div class="g2" style="margin-top:6px"><label>כתובת מלאה<input id="sgMa" placeholder="רחוב, מספר, עיר, קומה"></label><label>מחיר<input id="sgMp" inputmode="numeric"></label></div><div class="g2"><label>סוג<input id="sgMt" value="דירה"></label><button type="button" class="b" id="sgMadd" style="align-self:end">הוסף</button></div></details>
  <div id="sgPr"></div>
  <div class="g2"><label>אחוז דמי תיווך (+ מע"מ)<input id="sgF" inputmode="decimal" value="${E(F.fee)}"></label><span></span></div>
  <label>הערות ותוספות להסכם (לא חובה)<textarea id="sgT">${E(F.notes)}</textarea></label>
  <p class="hint">הלקוח ימלא בעצמו ת״ז, כתובת ומייל, ויחתום. העתק חתום יישלח אליו ואליך במייל.</p>
- <button type="button" class="b p" id="sgGo">🔗 צור קישור לחתימה</button><div id="sgOut"></div>`;
+ <button type="button" class="b p" id="sgGo">צור קישור לחתימה</button><div id="sgOut"></div>`;
  bindTabs();drawProps();
  const sa=document.getElementById("sgA"),sg=document.getElementById("sgS");
  const addA=a=>{addProp({addr:a.street+" "+a.hn+", "+a.city+(a.floor!==""&&a.floor!=null?", קומה "+a.floor:""),price:a.price||"",type:a.type||"דירה"});sa.value="";sg.innerHTML="";toastS("✓ נוסף נכס #"+a.id)};
@@ -270,16 +270,16 @@ async function create(){const s=sync();F.name=document.getElementById("sgN").val
  const b=document.getElementById("sgGo");b.disabled=true;b.textContent="יוצר…";
  try{const r=await fetch(s.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({t:s.token,op:"cnew",c:{type:"buy",name:F.name,phone:F.phone,props:F.props,fee:F.fee,notes:F.notes,hideNum:!!(document.getElementById("sgH")||{}).checked}})});const j=await r.json();if(!j.ok)throw new Error(j.error||"שגיאה");
   const link=SITE+"s/?k="+j.k;
-  document.getElementById("sgOut").innerHTML=`<p><b>✓ טופס מס' ${pad(j.n)} מוכן</b></p><a class="b w" target="_blank" rel="noopener" href="${wa(F.phone,msg(F.name,link,F.props))}">💬 שלח ללקוח בוואטסאפ</a> <button type="button" class="b" id="sgCp">📋 העתק קישור</button>`;
+  document.getElementById("sgOut").innerHTML=`<p><b>✓ טופס מס' ${pad(j.n)} מוכן</b></p><a class="b w" target="_blank" rel="noopener" href="${wa(F.phone,msg(F.name,link,F.props))}">שלח ללקוח בוואטסאפ</a> <button type="button" class="b" id="sgCp">העתק קישור</button>`;
   document.getElementById("sgCp").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(link);document.getElementById("sgCp").textContent="✓ הועתק"};b.textContent="✓ נוצר";}
- catch(e){alertT("שגיאה: "+e.message);b.disabled=false;b.textContent="🔗 צור קישור לחתימה"}}
+ catch(e){alertT("שגיאה: "+e.message);b.disabled=false;b.textContent="צור קישור לחתימה"}}
 async function drawList(){$I().innerHTML=tabs("list")+'<div id="sgLs"><p class="hint">טוען…</p></div>';bindTabs();const s=sync(),h=document.getElementById("sgLs");
  if(!s){h.innerHTML='<p class="hint">אין חיבור לגיליון.</p>';return}
  try{const r=await fetch(s.url+"?t="+encodeURIComponent(s.token)+"&op=clist");const j=await r.json();if(!j.ok)throw new Error(j.error||"שגיאה");
-  h.innerHTML=j.items.length?j.items.map(c=>{const ok=!!c.signed,link=SITE+"s/?k="+c.k;return `<div class="ct"><span><b>${pad(c.n)}</b> · ${E(c.name)} · <span class="hint">${E(c.created)}</span></span><span class="st ${ok?"ok":""}">${ok?"✓ נחתם "+E(c.signed):"⏳ ממתין לחתימה"}</span>
-   <span style="display:flex;gap:6px">${ok&&c.pdf?`<a class="b" target="_blank" rel="noopener" href="${E(c.pdf)}">📄 PDF</a>`:`<a class="b w" target="_blank" rel="noopener" href="${E(wa(c.phone,msg(c.name,link)))}">💬 שלח שוב</a>`}</span></div>`}).join(""):'<p class="hint">עוד לא נשלחו טפסים.</p>'}
+  h.innerHTML=j.items.length?j.items.map(c=>{const ok=!!c.signed,link=SITE+"s/?k="+c.k;return `<div class="ct"><span><b>${pad(c.n)}</b> · ${E(c.name)} · <span class="hint">${E(c.created)}</span></span><span class="st ${ok?"ok":""}">${ok?"✓ נחתם "+E(c.signed):"ממתין לחתימה"}</span>
+   <span style="display:flex;gap:6px">${ok&&c.pdf?`<a class="b" target="_blank" rel="noopener" href="${E(c.pdf)}">PDF</a>`:`<a class="b w" target="_blank" rel="noopener" href="${E(wa(c.phone,msg(c.name,link)))}">שלח שוב</a>`}</span></div>`}).join(""):'<p class="hint">עוד לא נשלחו טפסים.</p>'}
  catch(e){h.innerHTML='<p class="hint">שגיאה: '+E(e.message)+'</p>'}}
-window.SIGNBTN=function(b){const x=document.createElement("button");x.type="button";x.className="btn sgB";x.textContent="✍️ החתמה";x.onclick=()=>open(b);return x};
+window.SIGNBTN=function(b){const x=document.createElement("button");x.type="button";x.className="btn sgB";x.textContent="החתמה";x.onclick=()=>open(b);return x};
 window.SIGNOPEN=open;
 document.addEventListener("DOMContentLoaded",()=>{const t=document.getElementById("sgnT");if(t)t.onclick=()=>open(null)});
 })();
@@ -446,7 +446,7 @@ function change(b,fields){ Object.assign(b,fields); markDone(b); if(b.row){ PEND
 function views(){ const all=S.buyers.filter(b=>!st.status||(b.status||"פעיל")==st.status);
   const late=all.filter(b=>{const d=info(b).d; return d===null||d>7;}); const fresh=all.filter(b=>info(b).nw>0);
   const nbN=S.buyers.filter(b=>b.isNew).length;
-  const V=(nbN||st.view=="nb"?[["nb","🆕 קונים חדשים",nbN]]:[]).concat([["all","כולם",all.length],["today","📋 10 של היום",10],["late","לחזור אליהם",late.length],["new","דירות חדשות",fresh.length]]);
+  const V=(nbN||st.view=="nb"?[["nb","קונים חדשים",nbN]]:[]).concat([["all","כולם",all.length],["today","10 של היום",10],["late","לחזור אליהם",late.length],["new","דירות חדשות",fresh.length]]);
   const box=$("views"); box.innerHTML=""; V.forEach(([k,t,n])=>{ const c=el("button","chip",t); c.type="button"; c.setAttribute("aria-pressed",st.view==k); c.append(el("span","n",n)); c.onclick=()=>{st.view=k; render();}; box.append(c); });
   const unset=all.filter(b=>{const p=prof(b.profile); return !(p&&p.deal&&p.rmin);}).length;
   if(unset){ const c=el("button","chip","בלי הגדרה"); c.type="button"; c.setAttribute("aria-pressed",st.view=="unset"); c.append(el("span","n",unset)); c.onclick=()=>{st.view=st.view=="unset"?"all":"unset"; render();}; box.append(c); }
@@ -458,7 +458,7 @@ function views(){ const all=S.buyers.filter(b=>!st.status||(b.status||"פעיל"
     c.onclick=()=>{ st.rooms.has(i)?st.rooms.delete(i):st.rooms.add(i); try{localStorage.setItem("kb_rooms",JSON.stringify([...st.rooms]));}catch(_){} render(); }; rf.append(c); });
   const rb=$("rates"); rb.innerHTML=""; ["A++","A+","A","ללא"].forEach(r=>{ const c=el("button","chip",r); c.type="button"; c.style.direction="ltr"; c.setAttribute("aria-pressed",st.rate==r); c.onclick=()=>{st.rate=st.rate==r?"":r; advSave(); render();}; rb.append(c); }); advUI(all); }
 // ---- חיפוש מתקדם: חובה (חניה/מעלית/ממ"ד), תקציב, שכונה + סיכום מסננים פעילים
-const MUST=[["pk","🚗 חניה"],["el","🛗 מעלית"],["mm","🛡️ ממ״ד"]];
+const MUST=[["pk","חניה"],["el","מעלית"],["mm","ממ״ד"]];
 function advSave(){ try{localStorage.setItem("kb_adv",JSON.stringify({must:[...st.must],bmin:st.bmin,bmax:st.bmax,hood:st.hood,rate:st.rate,status:st.status}));}catch(_){} }
 function mil(v){ const n=parseFloat(String(v||"").replace(/[^\d.]/g,"")); if(!n) return 0; return n<100?n*1e6:n; }
 function advMatch(b){ const p=prof(b.profile);
@@ -476,7 +476,7 @@ function advUI(all){ const mf=$("mustf"); mf.innerHTML="";
   [...st.rooms].sort().forEach(i=>A.push([RL[i]+" חד׳",()=>{st.rooms.delete(i);try{localStorage.setItem("kb_rooms",JSON.stringify([...st.rooms]));}catch(_){}}]));
   [...st.must].forEach(k=>A.push([MUST.find(m=>m[0]==k)[1],()=>st.must.delete(k)]));
   if(st.bmin||st.bmax) A.push([(st.bmin?"מ-"+st.bmin/1e6+"M ":"")+(st.bmax?"עד "+st.bmax/1e6+"M":"")+" ₪",()=>{st.bmin=0;st.bmax=0;}]);
-  if(st.hood) A.push(["📍 "+st.hood,()=>{st.hood="";}]);
+  if(st.hood) A.push([""+st.hood,()=>{st.hood="";}]);
   if(st.rate) A.push(["דירוג "+st.rate,()=>{st.rate="";}]);
   if(st.status!=="פעיל") A.push([st.status?"סטטוס: "+st.status:"כל הסטטוסים",()=>{st.status="פעיל";}]);
   const af=$("actf"); af.innerHTML=""; A.forEach(([t,f])=>{ const c=el("button",null,t+" ✕"); c.type="button"; c.setAttribute("aria-label","להסיר "+t); c.onclick=()=>{f();advSave();render();}; af.append(c); });
@@ -487,15 +487,15 @@ const RMF=[["3",3,3],["3.5",3.5,3.5],["4",4,4],["4.5",4.5,4.5],["5+",5,99]];
 function wantsRooms(b){ const p=prof(b.profile); if(!p||!p.deal||!p.rmin) return false; const mx=p.rmax||p.rmin;
   return [...st.rooms].some(i=>{ const [,lo,hi]=RMF[i]; return p.rmin<=hi && mx>=lo; }); }
 // ---- קביעת סיור → יומן גוגל
-function tourBtn(b,I,li){const t=el("button","btn","📅 סיור");t.type="button";t.onclick=()=>{let f=li.querySelector(".tourf");if(f){f.remove();return}
+function tourBtn(b,I,li){const t=el("button","btn","סיור");t.type="button";t.onclick=()=>{let f=li.querySelector(".tourf");if(f){f.remove();return}
  f=document.createElement("div");f.className="tourf";const mt=(I.m||[]).map(a=>a.id),ids=new Set(mt),opts=mt.map(id=>APTS.find(a=>a.id==id)).filter(Boolean).concat(APTS.filter(a=>!ids.has(a.id)&&a.street));
  const d=new Date(Date.now()+864e5);d.setHours(17,0,0,0);const loc=new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
- f.innerHTML=`<label>נכס<select class="tA">${opts.slice(0,200).map((a,i)=>`<option value="${a.id}">${i<mt.length?"⭐ ":""}#${a.id} ${String(a.street+" "+(a.hn||"")).replace(/[<>&]/g,"")}${a.rooms?" · "+a.rooms+" חד׳":""}</option>`).join("")}</select></label>
+ f.innerHTML=`<label>נכס<select class="tA">${opts.slice(0,200).map((a,i)=>`<option value="${a.id}">${i<mt.length?"★ ":""}#${a.id} ${String(a.street+" "+(a.hn||"")).replace(/[<>&]/g,"")}${a.rooms?" · "+a.rooms+" חד׳":""}</option>`).join("")}</select></label>
   <div class="tr2"><label>מתי<input type="datetime-local" class="tW" value="${loc}"></label><label>משך<select class="tD"><option value="30">30 דק׳</option><option value="45">45 דק׳</option><option value="60">שעה</option></select></label></div>
-  <label>הערה (לא חובה)<input class="tN" placeholder="למשל: מגיע עם אשתו"></label><button type="button" class="btn wa tG">📅 קבע ביומן</button><p class="tS"></p>`;
+  <label>הערה (לא חובה)<input class="tN" placeholder="למשל: מגיע עם אשתו"></label><button type="button" class="btn wa tG">קבע ביומן</button><p class="tS"></p>`;
  li.append(f);f.querySelector(".tG").onclick=async e=>{const B=e.target;if(!DATA.script){toast("הלוח לא מחובר לגיליון");return}B.disabled=true;B.textContent="קובע…";
   try{const r=await fetch(DATA.script,{method:"POST",body:JSON.stringify({t:DATA.token,action:"tour",id:f.querySelector(".tA").value,when:f.querySelector(".tW").value,dur:+f.querySelector(".tD").value,name:b.name,phone:b.phone,notes:f.querySelector(".tN").value.trim()})});const j=await r.json();if(!j.ok)throw new Error(j.error||"שגיאה");
-   toast("✓ נקבע ביומן: "+j.when+" · הטופס מחכה בלוח ההחתמות");change(b,{last:today()})}catch(err){B.disabled=false;B.textContent="📅 קבע ביומן";f.querySelector(".tS").textContent="שגיאה: "+err.message}}};return t}
+   toast("✓ נקבע ביומן: "+j.when+" · הטופס מחכה בלוח ההחתמות");change(b,{last:today()})}catch(err){B.disabled=false;B.textContent="קבע ביומן";f.querySelector(".tS").textContent="שגיאה: "+err.message}}};return t}
 function card(b){ const I=info(b); const li=el("li","card"+((b.status||"פעיל")!="פעיל"?" closed":""));
   const head=el("div","head"); head.append(el("h2","name",b.name));
   const rate=el("div","rate"); rate.setAttribute("role","group"); rate.setAttribute("aria-label","דירוג "+b.name);
@@ -505,29 +505,29 @@ function card(b){ const I=info(b); const li=el("li","card"+((b.status||"פעיל
   if(ASG){ const cb=el("input","selb"); cb.type="checkbox"; cb.checked=SEL.has(bkey(b)); cb.setAttribute("aria-label","בחירת "+b.name); cb.onchange=()=>{ cb.checked?SEL.add(bkey(b)):SEL.delete(bkey(b)); li.classList.toggle("sel",cb.checked); asgBar(); }; head.prepend(cb); if(cb.checked) li.classList.add("sel"); }
   li.append(head);
   if(b.isNew){ const I0=info(b),top=(I0.m||[]).slice().sort((x,y)=>(y.first||"")>(x.first||"")?1:-1).slice(0,3),box=el("div","nbx");
-    box.append(el("b",null,"🆕 קונה חדש · נכנס "+String(b.isNew).split("-").reverse().slice(0,2).join("/")));
+    box.append(el("b",null,"קונה חדש · נכנס "+String(b.isNew).split("-").reverse().slice(0,2).join("/")));
     const l=el("div","nbl"); if(top.length){ l.append(top.length+" דירות שמתאימות לו:"); top.forEach(a=>{ l.append(el("br")); const x=el("a",null,"#"+a.id+" "+String((a.street||"")+" "+(a.hn||"")).trim()+(a.rooms?" · "+a.rooms+" חד׳":"")+(a.price?" · "+(a.price>=1e6?(a.price/1e6).toFixed(2).replace(/\.?0+$/,"")+"M":a.price.toLocaleString("he-IL")):"")); x.href=SITE+"d/"+a.id+".html"; x.target="_blank"; x.rel="noopener"; l.append("· ",x); }); }
     else l.append(I0.p&&I0.p.deal?"אין כרגע דירות שמתאימות בדיוק.":"עוד לא הוגדר מה הוא מחפש. ההודעה תשלח קישור לכל הדירות."); box.append(l);
     const rr=el("div","nbr"),ok=el("button",null,"✓ הורד מקונים חדשים"); ok.type="button"; ok.onclick=()=>{ nbDone(b); toast("הקונה ירד מהקונים החדשים"); }; rr.append(ok); box.append(rr); li.append(box); }
   const tel=el("div","foot"); tel.append(el("span","tel",(b.phone||"").replace(/^(\d{3})(\d+)$/,"$1-$2")));
   if(b.id) tel.append(el("span",null,"· קונה "+b.id)); li.append(tel);
-  if(canAssign()){ const a=el("label","asg"+(agentOf(b)!="moshe"?" on":"")); a.append("👤 סוכן:"); const s=agentSelect(agentOf(b)); s.setAttribute("aria-label","הסוכן של "+b.name); s.onchange=()=>assign([b],s.value); a.append(s); li.append(a); }
+  if(canAssign()){ const a=el("label","asg"+(agentOf(b)!="moshe"?" on":"")); a.append("סוכן:"); const s=agentSelect(agentOf(b)); s.setAttribute("aria-label","הסוכן של "+b.name); s.onchange=()=>assign([b],s.value); a.append(s); li.append(a); }
   const w=el("p","want"); const c=crit(I.p); const set=I.p&&I.p.deal&&I.p.rmin;
   if(isPersonal(b.profile)){ w.append(el("b",null,"מחפש: "),(I.p.deal=="השכרה"?"שכירות · ":"")+c); if(I.p.hoods) w.append(" · "+I.p.hoods); if(I.p.note) w.append(" · "+I.p.note); }
   else { w.append("קונה של ",el("b",null,b.profile||"ללא פרופיל")); if(c) w.append(" · "+c); if(I.p&&I.p.hoods) w.append(" · "+I.p.hoods); }
-  const wr=el("div","wantrow"); wr.append(w); const eb=el("button","edbtn"+(set?"":" need"),set?"✏️ שינוי":"✏️ להגדיר מה מחפש"); eb.type="button";
+  const wr=el("div","wantrow"); wr.append(w); const eb=el("button","edbtn"+(set?"":" need"),set?"שינוי":"להגדיר מה מחפש"); eb.type="button";
   eb.onclick=()=>{ EDIT_OPEN.has(bkey(b))?EDIT_OPEN.delete(bkey(b)):EDIT_OPEN.add(bkey(b)); render(); }; wr.append(eb); li.append(wr);
   if(EDIT_OPEN.has(bkey(b))) li.append(editor(b,li));
   const s=el("div","stats");
   if(I.p&&I.p.deal) s.append(el("span","pill",I.m.length+" דירות מתאימות")); else s.append(el("span","pill late","הפרופיל עוד לא מוגדר"));
   if(I.nw) s.append(el("span","pill new",I.nw+" חדשות מאז הקשר"));
   const dl=I.d; s.append(el("span","pill "+(dl===null?"late":dl>14?"late":dl>7?"mid":"fresh"), dl===null?"אין תאריך קשר":(!b.last&&b.month)?"קשר אחרון: חודש "+String(b.month).replace(/^'/,"").replace(/^(\d{4})-(\d{2}).*$/,"$2/$1"):dl==0?"קשר אחרון: היום":dl==1?"קשר אחרון: אתמול":"קשר אחרון: לפני "+dl+" ימים ("+dd(I.l)+")"));
-  if(I.nw>0) s.prepend(el("span","pill new","🏠 יש דירה חדשה בשבילו"));
+  if(I.nw>0) s.prepend(el("span","pill new","יש דירה חדשה בשבילו"));
   const du=dueOf(b); s.append(el("span","pill "+(du<today()?"late":"mid"),du<=today()?(du<today()?"באיחור מ-"+dd(du):"לטיפול היום"):"בתור הבא: "+dd(du)));
   li.append(s);
   if(st.view=="today"){ const o=el("div","outs"); o.append(el("div","olab","מה היה?"));
-    const g=el("div","ogrid"); [["ans","✅ ענה"],["noans","📵 לא ענה"],["sent","🏠 שלחתי דירות"],["irr","⏸ לא רלוונטי כרגע"]].forEach(([k,t])=>{ const x=el("button","ob",t); x.type="button"; x.onclick=()=>outcome(b,k); g.append(x); });
-    const lt=el("button","ob","📅 לחזור אליו ב…"); lt.type="button"; lt.onclick=()=>{ if(o.querySelector(".lat")) return; const w=el("div","lat");
+    const g=el("div","ogrid"); [["ans","ענה"],["noans","לא ענה"],["sent","שלחתי דירות"],["irr","לא רלוונטי כרגע"]].forEach(([k,t])=>{ const x=el("button","ob",t); x.type="button"; x.onclick=()=>outcome(b,k); g.append(x); });
+    const lt=el("button","ob","לחזור אליו ב…"); lt.type="button"; lt.onclick=()=>{ if(o.querySelector(".lat")) return; const w=el("div","lat");
       [["3 ימים",3],["שבוע",7],["שבועיים",14],["חודש",30]].forEach(([t,n])=>{ const c=el("button","chip",t); c.type="button"; c.onclick=()=>outcome(b,"later",n); w.append(c); }); o.append(w); };
     g.append(lt); o.append(g); li.append(o); }
   const r=el("div","row"); const code=I.p&&I.p.code; const link=code?SITE+"k/"+code+".html?d="+ddmm():(I.p&&I.p.deal&&I.p.rmin&&isPersonal(b.profile)?searchLink(I.p):"");
@@ -537,7 +537,7 @@ function card(b){ const I=info(b); const li=el("li","card"+((b.status||"פעיל
   else { send.removeAttribute("href"); send.setAttribute("aria-disabled","true"); send.style.opacity=.5; send.textContent=link?"אין טלפון":"אין קישור לפרופיל"; }
   r.append(send);
   const chat=el("a","btn","וואטסאפ"); chat.href="https://wa.me/972"+(b.phone||"").replace(/\D/g,"").replace(/^0/,""); chat.target="_blank"; chat.rel="noopener"; r.append(chat); if(window.SIGNBTN) r.append(window.SIGNBTN(b)); r.append(tourBtn(b,I,li));
-  const call=el("a","btn","📞 התקשרות"); if(b.phone){ call.href="tel:"+b.phone.replace(/[^\d+]/g,""); call.onclick=()=>setTimeout(()=>{ change(b,{last:today()}); toast("עודכן קשר אחרון: היום"); },300); } else { call.setAttribute("aria-disabled","true"); call.style.opacity=.5; } r.append(call);
+  const call=el("a","btn","התקשרות"); if(b.phone){ call.href="tel:"+b.phone.replace(/[^\d+]/g,""); call.onclick=()=>setTimeout(()=>{ change(b,{last:today()}); toast("עודכן קשר אחרון: היום"); },300); } else { call.setAttribute("aria-disabled","true"); call.style.opacity=.5; } r.append(call);
   if(link){ const see=el("a","btn","הדירות שלו"); see.href=code?SITE+"#"+code:link; see.target="_blank"; see.rel="noopener"; r.append(see); }
   li.append(r);
   const n=el("div","notes"); const key=b.row||b.tmp;
@@ -603,11 +603,11 @@ const lsync=()=>(window.__KB&&window.__KB.DATA&&window.__KB.DATA.sync)||(typeof 
 async function lnkPull(){const s=lsync();if(!s||!s.url)return;try{const r=await fetch(s.url+"?t="+encodeURIComponent(s.token||""));const j=await r.json();if(j&&j.data){const n={};for(const [k,v] of Object.entries(j.data)){if(k.indexOf("lnk_")===0)try{n[k.slice(4)]=JSON.parse(String(v))}catch(_){}}LNK=n;try{localStorage.setItem("kb_lnk",JSON.stringify(LNK))}catch(_){}if(st.aid)renderApt()}}catch(_){}}
 async function lnkPut(id){try{localStorage.setItem("kb_lnk",JSON.stringify(LNK))}catch(_){}const s=lsync();if(!s||!s.url){toast("נשמר בטלפון בלבד – אין חיבור לגיליון");return}
   try{await fetch(s.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({t:s.token||"",set:{["lnk_"+id]:JSON.stringify(LNK[id]||[])}})})}catch(_){toast("שגיאה בשמירה לגיליון")}}
-function linker(a,exK){const d=el("details","lnkbox");d.append(el("summary","btn","🔗 קישור קונים לדירה"));
+function linker(a,exK){const d=el("details","lnkbox");d.append(el("summary","btn","קישור קונים לדירה"));
   const have=new Set(LNK[a.id]||[]),G={};S.buyers.forEach(b=>{if((b.status||"פעיל")!="פעיל"||!b.phone||have.has(bkey(b)))return;const p=b.profile||"ללא פרופיל";(G[p]=G[p]||[]).push(b)});
   const sel=new Set(),body=el("div","lnkin");body.append(el("p","hint","סמנו קבוצת קונים שלמה (לפי הדירה שהתקשרו עליה) או פתחו ▾ ובחרו קונים בודדים:"));
-  const go=el("button","btn wa","🔗 קשר לנכס");go.type="button";go.disabled=true;
-  const upd=()=>{go.textContent=sel.size?"🔗 קשר "+sel.size+" קונים לנכס":"🔗 קשר לנכס";go.disabled=!sel.size};
+  const go=el("button","btn wa","קשר לנכס");go.type="button";go.disabled=true;
+  const upd=()=>{go.textContent=sel.size?"קשר "+sel.size+" קונים לנכס":"קשר לנכס";go.disabled=!sel.size};
   Object.keys(G).sort((x,y)=>G[y].length-G[x].length||x.localeCompare(y,"he")).forEach(p=>{const bs=G[p],box=el("div","lg"),row=el("div","lgr"),hd=el("label","lgh"),cb=el("input");cb.type="checkbox";
     hd.append(cb,el("b",null,"קונים של "+p),el("span","cnt",bs.length));const tg=el("button","lgt","▾");tg.type="button";row.append(hd,tg);box.append(row);
     const ul=el("div","lgl");ul.hidden=true;
@@ -634,7 +634,7 @@ function renderApt(){ if(!LNK_PULLED){LNK_PULLED=true;lnkPull();} const top=docu
   const u2=el("ul","list"); if(!nr.length) u2.append(el("li","empty","אין.")); nr.forEach(x=>u2.append(mRow(a,x,true))); sect.append(u2);
   const exK=new Set([...ex,...nr].map(x=>bkey(x.b)));
   const lk=(LNK[a.id]||[]).map(k=>S.buyers.find(b=>bkey(b)==k)).filter(b=>b&&b.phone&&(b.status||"פעיל")=="פעיל"&&!exK.has(bkey(b)));
-  const g3=el("div","grp lnk","🔗 קונים שקישרת לדירה"); g3.append(el("span","cnt",lk.length)); sect.append(g3);
+  const g3=el("div","grp lnk","קונים שקישרת לדירה"); g3.append(el("span","cnt",lk.length)); sect.append(g3);
   const u3=el("ul","list"); if(!lk.length) u3.append(el("li","empty","עוד לא קישרת קונים. אפשר לקשר למטה ↓"));
   lk.forEach(b=>{ const li=mRow(a,{b,f:{why:[],unk:[]}},true); const x=el("button","btn unl","✕"); x.type="button"; x.title="הסר קישור"; x.setAttribute("aria-label","הסר קישור של "+b.name);
     x.onclick=()=>{ LNK[a.id]=(LNK[a.id]||[]).filter(k=>k!=bkey(b)); lnkPut(a.id); renderApt(); }; li.append(x); u3.append(li); }); sect.append(u3);
@@ -686,8 +686,8 @@ function render(){ if(st.mode=="a"){ renderApt(); return; } views(); setSync();
   $("advGo").textContent="הצג "+r.length+" קונים"; $("sect").textContent=r.length+" קונים"+(st.rooms.size?" שמחפשים "+[...st.rooms].map(i=>RMF[i][0]).join(" / ")+" חד׳":"")+(st.must.size?" · חובה: "+[...st.must].map(k=>MUST.find(m=>m[0]==k)[1].replace(/^\S+\s/,"")).join(", "):"")+(st.bmax?" · עד "+st.bmax/1e6+"M":"")+(st.bmin?" · מ-"+st.bmin/1e6+"M":"")+(st.hood?" · "+st.hood:"")+(st.view=="late"?" שלא דיברנו איתם יותר משבוע":st.view=="new"?" עם דירות חדשות מאז הקשר האחרון":"");
   LAST_R=r; asgBar();
   const list=$("list"); list.innerHTML="";
-  if(st.view=="today"){ const dn=r.filter(b=>DONE.has(bkey(b))).length; $("sect").textContent=dn>=r.length&&r.length?"🎉 סיימת את "+r.length+" הקונים של היום! מחר מחכים לך 10 חדשים.":"10 הקונים של היום · טופלו "+dn+" מתוך "+r.length; }
-  if(!r.length){ list.append(el("li","empty",st.view=="today"?"🎉 סיימת את התור של היום! כל הקונים קיבלו יחס.":"אין קונים בתצוגה הזאת.")); return; }
+  if(st.view=="today"){ const dn=r.filter(b=>DONE.has(bkey(b))).length; $("sect").textContent=dn>=r.length&&r.length?"סיימת את "+r.length+" הקונים של היום! מחר מחכים לך 10 חדשים.":"10 הקונים של היום · טופלו "+dn+" מתוך "+r.length; }
+  if(!r.length){ list.append(el("li","empty",st.view=="today"?"סיימת את התור של היום! כל הקונים קיבלו יחס.":"אין קונים בתצוגה הזאת.")); return; }
   const show=r;
   show.forEach(b=>list.append(card(b)));
   if(show.length<r.length){ const m=el("li","empty"); const bt=el("button","btn","עוד "+(r.length-show.length)+" ממתינים (לא חובה היום) ↓"); bt.type="button"; bt.onclick=()=>{st.qmore=true; render();}; m.append(bt); list.append(m); } }
@@ -772,4 +772,64 @@ window.addEventListener("online",flush);
   },true);
 })();
 </script>
+<style id="sg-ds">
+/* sg-ds: שכבת העיצוב האחידה של משרד סרגייב ללוחות (קונים, מתווך, שיווק…).
+   משנה רק מראה – צבעים, ריווח, פינות, צללים. לא נוגעת בקוד או בפעולות.
+   מקור: dirot-src/apps/boards/sg-ds.css → מודבק לפני </body> בכל לוח בתוך <style id="sg-ds"> (tools/apply_ds.js). */
+:root{--bg:#F6F5F2;--surface:#fff;--fg:#1B1D21;--muted:#646973;--line:#E9E5DC;--gold:#B08A3E;--gold-soft:#FBF5E7;--ok:#17744A;--ok-bg:#E3F2E9;--warn:#8A5A00;--warn-bg:#FBF0DA;--off:#A62B2B;--off-bg:#FCEFEE;--ink-on:#fff;
+  --sg-line2:#F1EEE7;--sg-hover:#FAF9F6;--sg-gold-ink:#7F6124;--sg-gold-h:#9C7934;
+  --sg-sh1:0 1px 2px rgba(27,29,33,.04),0 1px 3px rgba(27,29,33,.04);--sg-sh2:0 2px 6px rgba(27,29,33,.05),0 8px 24px rgba(27,29,33,.06);--sg-sh3:0 12px 40px rgba(27,29,33,.16);
+  --sg-r:12px;--sg-rl:16px;--sg-t:.16s cubic-bezier(.2,.7,.3,1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121214;--surface:#1B1B1F;--fg:#F1EFEA;--muted:#A8A49B;--line:#2E2D2A;--gold:#D4B26A;--gold-soft:#2A2417;--ink-on:#141414;--sg-line2:#25241F;--sg-hover:#222226;--sg-gold-ink:#E2C27F;--sg-gold-h:#E0BF7A;--sg-sh1:none;--sg-sh2:0 8px 24px rgba(0,0,0,.35);--sg-sh3:0 12px 40px rgba(0,0,0,.5)}}
+:root[data-theme="dark"]{--bg:#121214;--surface:#1B1B1F;--fg:#F1EFEA;--muted:#A8A49B;--line:#2E2D2A;--gold:#D4B26A;--gold-soft:#2A2417;--ink-on:#141414;--sg-line2:#25241F;--sg-hover:#222226;--sg-gold-ink:#E2C27F;--sg-gold-h:#E0BF7A;--sg-sh1:none;--sg-sh2:0 8px 24px rgba(0,0,0,.35);--sg-sh3:0 12px 40px rgba(0,0,0,.5)}
+body{-webkit-font-smoothing:antialiased}
+/* כותרת עליונה */
+.top{background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);border-bottom-color:var(--line)}
+h1{letter-spacing:-.2px}
+/* שדות */
+#q,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{border-width:1px!important;border-color:var(--line);border-radius:var(--sg-r)!important;transition:border-color var(--sg-t),box-shadow var(--sg-t)}
+#q{border-color:var(--line)!important;font-weight:600;box-shadow:var(--sg-sh1);padding-inline-start:40px!important;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238D919A' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat right 12px center/19px}
+#q:focus,input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
+/* כפתורים */
+.btn,.add,.ghostb,.ob,.chip,.edbtn,.advT,.fltT,.lgt,#sgD .b{border-width:1px!important;transition:background var(--sg-t),border-color var(--sg-t),box-shadow var(--sg-t),transform var(--sg-t),color var(--sg-t)}
+.btn,.add,.ghostb,.ob{border-radius:var(--sg-r)!important;box-shadow:var(--sg-sh1)}
+.btn:hover,.ghostb:hover,.ob:hover,.chip:hover{border-color:color-mix(in srgb,var(--line) 70%,var(--fg))}
+.btn:active,.add:active,.ob:active,.chip:active{transform:scale(.98)}
+.add,#sgD .b.p{background:var(--gold);border:1px solid var(--gold)}
+.add:hover,#sgD .b.p:hover{background:var(--sg-gold-h);border-color:var(--sg-gold-h)}
+.btn.wa{box-shadow:0 1px 2px rgba(19,138,78,.25)}
+.advT,.fltT,.edbtn{border-color:color-mix(in srgb,var(--gold) 55%,var(--line))!important;color:var(--sg-gold-ink)}
+.edbtn.need,.advT[aria-expanded="true"]{color:var(--ink-on)}
+.chip{border-color:var(--line);font-weight:700}
+.chip[aria-pressed="true"]{box-shadow:var(--sg-sh1)}
+.mode,.rate{border-width:1px!important;border-radius:var(--sg-r)!important;box-shadow:var(--sg-sh1);background:var(--surface)}
+.rate button+button,.mode button+button{border-inline-start-width:1px!important}
+.rate button[aria-pressed="true"]{background:var(--gold-soft);color:var(--sg-gold-ink)}
+/* כרטיסים */
+.card,.m,.empty,.sugg button,.lnkin{border-radius:var(--sg-rl)!important}
+.card,.m{border-color:var(--line);box-shadow:var(--sg-sh1);transition:box-shadow var(--sg-t)}
+.card{padding:16px}
+.card:hover{box-shadow:var(--sg-sh2)}
+.ed,.outs,.panel,.apt,.nbx{border-width:1px!important;border-color:color-mix(in srgb,var(--gold) 45%,var(--line))!important;border-radius:var(--sg-rl)!important;box-shadow:var(--sg-sh1)}
+.ed,.outs{background:var(--surface)}
+.adv{border-width:1px!important;border-radius:var(--sg-rl)!important;box-shadow:var(--sg-sh2)}
+.banner{border:1px solid color-mix(in srgb,var(--warn) 18%,transparent);border-radius:var(--sg-r)}
+.pill,.m .r{border-radius:999px;padding-inline:10px}
+.nbx{border-radius:var(--sg-r)!important;box-shadow:none!important}
+.nlog li{border-radius:10px;background:var(--sg-hover)}
+.card.done{border:1px solid var(--ok)!important;box-shadow:inset -4px 0 0 var(--ok),var(--sg-sh1)!important}
+.donebar{border-radius:10px}
+.queue{border-radius:var(--sg-rl);box-shadow:var(--sg-sh3)}
+#toast{border-radius:var(--sg-r);box-shadow:var(--sg-sh3)}
+#sgD{box-shadow:var(--sg-sh3)}
+#sgD::backdrop{background:rgba(27,29,33,.4)}
+#sgD input,#sgD textarea,#sgD select,#sgD .sug button{border-width:1px!important}
+.sect,.grp{letter-spacing:0}
+/* מחשב: יותר רוחב, כרטיסים בשתי עמודות */
+@media (min-width:1000px){
+  .wrap{max-width:1100px;padding-inline:28px}
+  ul.list,ol.list,div.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </body></html>
