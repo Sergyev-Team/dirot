@@ -116,7 +116,7 @@ h2{font-size:15px;color:var(--muted);margin:26px 0 10px}
 const KEY="sergyev_console_pw",SALT="aRpH11nKNeJigDpaXDbaXA==",IV="EO0mafgFUlbkq1XQ",CT="qzsiC/9r9gGG9ibl5Q7LwQD/dtA=",IT=250000;
 const B={buy:"b018b2a874ee8.html",con:"c84971d9f1d2f.html",mkt:"eacbed7dad154.html",upl:"3a256a46e8e4d.html",sgn:"de7f766b5893b.html",own:"de7f766b5893b.html#own",ceo:"de7f766b5893b.html#ceo",tsk:"../app/#tasks",ana:"../app/#market",alr:"../app/#alerts",prf:"../app/#perf",mny:"../app/#money",adm:"../app/#admin",aiq:"../app/#ai"};
 const NAMES={home:"לוח בקרה",alr:"התראות",aiq:"עוזר AI",prf:"ביצועי סוכנים",mny:"עסקאות וגבייה",adm:"אדמיניסטרציה",tsk:"משימות",buy:"קונים",own:"פורטל בעלי נכסים",sgn:"החתמות",con:"מתווך",mkt:"שיווק",upl:"העלאה",ana:"ניתוח שוק",team:"שיוך סוכנים",atk:"משימות לסוכנים",ceo:"דשבורד מנכ״ל"};
-const MENU=[["היום",[["home","📊","מה דורש טיפול, כסף וצוות"],["alr","🔔","קונים, משימות, בלעדיות וגבייה שדורשים טיפול"],["tsk","✅","כל המשימות של כל הסוכנים"],["buy","👥","קונים, תור יומי ושיוך לסוכן"]]],["נכסים",[["own","🏠","בעלי נכסים, דוחות, הודעות ובקשות"],["sgn","✍️","טפסים חדשים וטפסים שנשלחו"],["con","🏢","כל הנכסים מהמתווכים"],["mkt","📣","פליירים, סטורי ופרסומים"],["upl","⬆️","העלאת נכס חדש לאתר"],["ana","📊","עסקאות, מודעות והמלצת מחיר – PDF ומצגת"]]],["ניהול",[["mny","💰","שלב כל עסקה, חשבוניות וגבייה"],["adm","🗂️","טפסים, גבייה, קונים חדשים ומשימות שמחכים"],["prf","🏆","דירוג סוכנים, יעדים ומדדים"],["atk","📋","לכתוב משימה לסוכן ולראות שבוצעה"],["team","👔","אישור סוכנים חדשים, חשבונות ושיוך דירות"],["ceo","📈","עסקאות, עמלות וגבייה"]]]];
+const MENU=[["היום",[["home","<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>","מה דורש טיפול, כסף וצוות"],["alr","<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/></svg>","קונים, משימות, בלעדיות וגבייה שדורשים טיפול"],["tsk","<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><path d=\"m8 12 3 3 5-6\"/></svg>","כל המשימות של כל הסוכנים"],["buy","<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5\"/><path d=\"M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.6.8 2.7 2.6 3 5.2\"/></svg>","קונים, תור יומי ושיוך לסוכן"]]],["נכסים",[["own","<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9v11h14V9\"/><path d=\"M10 20v-6h4v6\"/></svg>","בעלי נכסים, דוחות, הודעות ובקשות"],["sgn","<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z\"/></svg>","טפסים חדשים וטפסים שנשלחו"],["con","<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"2.5\" width=\"16\" height=\"19\" rx=\"2\"/><path d=\"M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21.5v-3h4v3\"/></svg>","כל הנכסים מהמתווכים"],["mkt","<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1Z\"/><path d=\"M17 8.5a5 5 0 0 1 0 7M20 6a9 9 0 0 1 0 12\"/></svg>","פליירים, סטורי ופרסומים"],["upl","<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 16V4M7 9l5-5 5 5\"/><path d=\"M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3\"/></svg>","העלאת נכס חדש לאתר"],["ana","<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>","עסקאות, מודעות והמלצת מחיר – PDF ומצגת"]]],["ניהול",[["mny","<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2.5\" y=\"6\" width=\"19\" height=\"13\" rx=\"2.5\"/><path d=\"M2.5 10h19M7 15h3\"/></svg>","שלב כל עסקה, חשבוניות וגבייה"],["adm","<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z\"/></svg>","טפסים, גבייה, קונים חדשים ומשימות שמחכים"],["prf","<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z\"/><path d=\"M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3\"/></svg>","דירוג סוכנים, יעדים ומדדים"],["atk","<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3h6v1M9 10h6M9 14h6M9 18h3\"/></svg>","לכתוב משימה לסוכן ולראות שבוצעה"],["team","<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"8\" r=\"4\"/><path d=\"M3 21c.7-4 3.6-6 7-6 1.4 0 2.7.3 3.8 1\"/><path d=\"m16 19 2 2 4-4\"/></svg>","אישור סוכנים חדשים, חשבונות ושיוך דירות"],["ceo","<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 17l6-6 4 4 8-8\"/><path d=\"M15 7h6v6\"/></svg>","עסקאות, עמלות וגבייה"]]]];
 const SLUGS={b018b2a874ee8:"buy",c84971d9f1d2f:"con",eacbed7dad154:"mkt","3a256a46e8e4d":"upl",de7f766b5893b:"sgn"};
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),$=id=>document.getElementById(id);
 async function sgKey(pw,salt,it){const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),e=a=>btoa(String.fromCharCode.apply(null,a));
@@ -143,7 +143,7 @@ function hook(f){try{const d=f.contentDocument;if(!d||d._hooked)return;d._hooked
     const m=h.match(/x\/([0-9a-f]{13})\.html(#.*)?$/);if(m&&SLUGS[m[1]]){e.preventDefault();e.stopPropagation();show(SLUGS[m[1]],B[SLUGS[m[1]]]+(m[2]||""));return}
     if(/^(https?:)?\/\//.test(h)&&!h.includes(location.host)&&!a.target){a.target="_blank";a.rel="noopener"}},true);
   d.addEventListener("click",closeMenu)}catch(e){}}
-function drawMenu(cur){$("mlist").innerHTML=MENU.map(([g,items])=>`<div class="mg">${g}</div>`+items.map(([k,ic,s])=>`<button type="button" class="mi" role="menuitem" data-t="${k}"${k===cur?' aria-current="page"':""}><span class="ic" aria-hidden="true">${ic}</span><span class="tx">${NAMES[k]}<small>${s}</small></span></button>`).join("")).join("")+'<hr><a class="mi" role="menuitem" href="../app/" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">📱</span><span class="tx">אפליקציית הסוכנים<small>נפתחת בלשונית חדשה</small></span></a>';
+function drawMenu(cur){$("mlist").innerHTML=MENU.map(([g,items])=>`<div class="mg">${g}</div>`+items.map(([k,ic,s])=>`<button type="button" class="mi" role="menuitem" data-t="${k}"${k===cur?' aria-current="page"':""}><span class="ic" aria-hidden="true">${ic}</span><span class="tx">${NAMES[k]}<small>${s}</small></span></button>`).join("")).join("")+'<hr><a class="mi" role="menuitem" href="../app/" target="_blank" rel="noopener"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/></svg></span><span class="tx">אפליקציית הסוכנים<small>נפתחת בלשונית חדשה</small></span></a>';
  $("mlist").querySelectorAll("button").forEach(b=>b.onclick=()=>show(b.dataset.t))}
 function closeMenu(){$("mlist").hidden=true;$("mbtn").setAttribute("aria-expanded","false")}
 $("mbtn").onclick=e=>{e.stopPropagation();const o=$("mlist").hidden;$("mlist").hidden=!o;$("mbtn").setAttribute("aria-expanded",String(o))};
@@ -329,4 +329,98 @@ window.addEventListener("resize",sizeBar);try{new ResizeObserver(sizeBar).observ
 $("out").onclick=()=>{if(confirm("לצאת ולמחוק את הקוד מהמכשיר הזה?")){ls.del(KEY);ls.del("office_dash_v1");try{Object.keys(localStorage).filter(k=>k.indexOf("kdf_")===0||k.indexOf("office_ag")===0||k.indexOf("office_atk")===0).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}};
 $("lf").onsubmit=async e=>{e.preventDefault();const pw=$("pw").value;if(await check(pw)){ls.set(KEY,pw);start()}else $("err").hidden=false};
 (async()=>{const s=ls.get(KEY);if(s){$("lock").hidden=true;if(await check(s))return start();ls.del(KEY);$("lock").hidden=false}$("pw").focus()})();
-</script></body></html>
+</script><style id="sg-hub">
+/* hub-ds: שכבת העיצוב האחידה ללוח הבקרה של משרד סרגייב (x/a0d769373a49b.html).
+   משנה רק מראה. מודבק כ-<style id="sg-hub"> לפני </body> (dirot-src/tools/apply_hub.js). */
+:root{--bg:#F6F5F2;--surface:#fff;--fg:#1B1D21;--muted:#646973;--line:#E9E5DC;--line2:#F1EEE7;--hover:#FAF9F6;--gold:#B08A3E;--gold-h:#9C7934;--gold-ink:#7F6124;--gold-soft:#FBF5E7;--bad:#C0392B;--ok:#17744A;--ink-on:#fff;
+  --sh1:0 1px 2px rgba(27,29,33,.04),0 1px 3px rgba(27,29,33,.04);--sh2:0 2px 6px rgba(27,29,33,.05),0 8px 24px rgba(27,29,33,.06);--sh3:0 12px 40px rgba(27,29,33,.16);
+  --r:12px;--rl:16px;--t:.16s cubic-bezier(.2,.7,.3,1);--side:268px;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#121214;--surface:#1B1B1F;--fg:#F1EFEA;--muted:#A8A49B;--line:#2E2D2A;--line2:#25241F;--hover:#222226;--gold:#D4B26A;--gold-h:#E0BF7A;--gold-ink:#E2C27F;--gold-soft:#2A2417;--bad:#F07B6E;--ok:#5FC08F;--ink-on:#141414;--sh1:none;--sh2:0 8px 24px rgba(0,0,0,.35);--sh3:0 12px 40px rgba(0,0,0,.5);color-scheme:dark}}
+body{-webkit-font-smoothing:antialiased}
+/* כותרת */
+.bar{background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);box-shadow:none}
+.top{min-height:60px}
+.brand b{font-weight:800;letter-spacing:-.2px}
+.mbtn{background:var(--surface);border-radius:var(--r);box-shadow:var(--sh1);transition:border-color var(--t)}
+.mbtn:hover{border-color:color-mix(in srgb,var(--line) 60%,var(--fg))}
+.out{border-radius:10px;transition:background var(--t),color var(--t)}.out:hover{background:var(--hover);color:var(--fg)}
+/* תפריט */
+.mlist{background:var(--surface);border-radius:var(--rl);box-shadow:var(--sh3)}
+.mlist button,.mlist a{color:var(--fg);transition:background var(--t)}
+.mlist button:hover,.mlist a:hover{background:var(--hover)}
+.mlist .mi[aria-current="page"]{background:var(--gold-soft);color:var(--gold-ink)}
+.mi .ic{background:var(--line2)!important;color:var(--muted);border-radius:10px}
+.mi .ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mlist .mi[aria-current="page"] .ic{background:var(--gold)!important;color:var(--ink-on)}
+.mg{font-weight:700;letter-spacing:0}
+/* דפים */
+.home{background:var(--bg)}
+.wrap{padding-top:26px}
+h1{font-size:28px;font-weight:800;letter-spacing:-.3px}
+h2{font-size:15px;font-weight:700;color:var(--muted);margin:30px 0 12px}
+.grid{gap:14px}
+.tile{background:var(--surface);border-color:var(--line);border-radius:var(--rl);box-shadow:var(--sh1);padding:16px 18px;transition:box-shadow var(--t),border-color var(--t),transform var(--t);color:var(--fg)}
+.tile:hover{border-color:color-mix(in srgb,var(--gold) 50%,var(--line));box-shadow:var(--sh2)}
+.tile:active{transform:scale(.99)}
+.tile .n{font-size:30px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.tile .l{font-size:16px}
+.al{background:var(--surface);border-color:var(--line);border-radius:var(--r);box-shadow:var(--sh1);color:var(--fg);transition:box-shadow var(--t);min-height:56px}
+.al:hover{box-shadow:var(--sh2)}
+.team{background:var(--surface);border-color:var(--line);border-radius:var(--rl);box-shadow:var(--sh1)}
+.team th{background:var(--hover);border-bottom-color:var(--line)}
+.team td{border-bottom-color:var(--line2)}
+.team tbody tr:hover td{background:var(--hover)}
+.note button,.lk{background:var(--surface);color:var(--fg);border-radius:10px;transition:border-color var(--t)}
+.note button:hover{border-color:var(--gold)}
+/* שיוך סוכנים ומשימות */
+.agc{background:var(--surface);border-radius:var(--rl);box-shadow:var(--sh1);padding:16px 18px}
+.agc h2{font-weight:800}
+.agr{border-top-color:var(--line2)}
+.agb{border-width:1px;background:var(--surface);border-radius:10px;box-shadow:var(--sh1);transition:background var(--t),border-color var(--t),transform var(--t)}
+.agb:hover:not(:disabled){border-color:color-mix(in srgb,var(--line) 60%,var(--fg))}
+.agb:active:not(:disabled){transform:scale(.98)}
+.agb.pri{background:var(--gold);border-color:var(--gold);color:var(--ink-on)}
+.agb.pri:hover:not(:disabled){background:var(--gold-h);border-color:var(--gold-h)}
+.agb.bad{border-color:color-mix(in srgb,var(--bad) 30%,var(--line))}
+.agch .agb[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.atin,.agdd{border-width:1px;background:var(--surface);border-radius:var(--r)}
+.atin:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
+.agck{border-bottom-color:var(--line2)}
+.agtoast{border-radius:var(--r);box-shadow:var(--sh3);background:var(--fg);color:var(--bg)}
+/* מסך כניסה */
+.lock{background:var(--bg)}
+.lock form{background:var(--surface);border-radius:20px;box-shadow:var(--sh2)}
+.lock input{border-radius:var(--r);background:var(--bg);color:var(--fg)}
+.lock input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
+.lock button{border-radius:var(--r);background:var(--gold);color:var(--ink-on);transition:background var(--t)}.lock button:hover{background:var(--gold-h)}
+/* נייד: מספרים בשתי עמודות */
+@media (max-width:1023px){
+  #act,#money{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #act .tile:last-child:nth-child(odd){grid-column:1/-1}
+  .tile{min-height:0;padding:14px}
+  .tile .n{font-size:26px}
+  .tile .l{font-size:15px;line-height:1.3}
+  .tile .s{font-size:13px}
+}
+/* מחשב: תפריט קבוע בצד */
+@media (min-width:1024px){
+  .bar{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface)}
+  .menu{position:static}
+  .mbtn{display:none}
+  .mlist,.mlist[hidden]{display:block!important;position:fixed;top:var(--bh,60px);bottom:0;right:0;left:auto;width:var(--side);max-height:none;border:0;border-inline-end:1px solid var(--line);border-radius:0;box-shadow:none;padding:12px 10px 24px;background:var(--surface);z-index:4}
+  .frames,.home{right:var(--side)}
+  .brand{margin-inline-start:0;margin-inline-end:auto}
+  .top{padding-inline:20px}
+  .mi .tx{min-width:0}.mi .tx small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wrap{max-width:1120px;padding:30px 32px 48px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  #act{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #money{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .alerts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #agb,#atb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  #agb .agc,#atb .agc{margin:0}
+  #agb>p,#agb .agc:nth-child(3){grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</body></html>
