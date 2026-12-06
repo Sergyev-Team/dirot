@@ -655,7 +655,7 @@ function row(x, full){
     if(!full){ const a=el("a"); a.href="#p="+x.id; a.setAttribute("aria-label","לכל הפרטים על נכס מס' "+x.id); a.appendChild(im); ph.appendChild(a); } else ph.appendChild(im);
     li.appendChild(ph); }
   if(imgs.length){ const ph=el("div","photo"); const strip=el("div","strip"); strip.tabIndex=0; strip.setAttribute("aria-label","תמונות של נכס מס' "+x.id);
-    const thumb=s=>full?s:s.replace(/\/(\d+)\.jpg$/,"/t$1.webp");
+    const thumb=s=>full?s:s.replace(/\/(\d+)\.jpg(\?.*)?$/,"/t$1.webp$2");
     const fill=()=>strip.querySelectorAll("img[data-src]").forEach(m=>{ m.src=m.dataset.src; m.removeAttribute("data-src"); });
     imgs.forEach((src,i)=>{ const im=el("img"); const s=thumb(src); if(i==0||full) im.src=s; else im.dataset.src=s; if(s!==src) im.onerror=()=>{ im.onerror=null; im.src=src; };
       im.alt="נכס מס' "+x.id+", תמונה "+(i+1)+" מתוך "+imgs.length; im.decoding="async";

@@ -97,7 +97,11 @@ def dpage(d):
 <meta property="og:url" content="{SITE}d/{i}.html"><meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="refresh" content="0;url=../#p={i}"><script>location.replace("../#p={i}")</script></head>
 <body style="font-family:sans-serif;text-align:center;padding:40px"><a href="../#p={i}">לחצו כאן לצפייה</a></body></html>'''
-def og_sig(d): return hashlib.md5(json.dumps([title_of(d),desc_of(d),d['imgs'][:1],d['isnew']],ensure_ascii=False).encode()).hexdigest()
+def img_ver(p):
+    # גרסה קצרה לפי תוכן הקובץ – כשמחליפים תמונה באותו שם, הכתובת משתנה והדפדפן לא מציג את הישנה
+    try: return hashlib.md5(open(os.path.join(R,p),'rb').read()).hexdigest()[:8]
+    except OSError: return '0'
+def og_sig(d): return hashlib.md5(json.dumps([title_of(d),desc_of(d),d['imgs'][:1],[img_ver(x) for x in d['imgs'][:1]],d['isnew']],ensure_ascii=False).encode()).hexdigest()
 def encrypt_into(path,data,pw):
     from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
     from cryptography.hazmat.primitives import hashes
@@ -144,24 +148,27 @@ def upload_data():
 def write_all():
     pw=os.environ.get('DIROT_PW') or open(S+'/.pw').read().strip()
     tpl=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'site_template.html')).read()
-    open(R+'/index.html','w').write(tpl.replace('__DATA__',json.dumps(D,ensure_ascii=False,separators=(',',':'))))
+    DV=[dict(d,imgs=[p+'?v='+img_ver(p) for p in d['imgs']]) for d in D]
+    open(R+'/index.html','w').write(tpl.replace('__DATA__',json.dumps(DV,ensure_ascii=False,separators=(',',':'))))
     for d in D: open(f"{R}/d/{d['id']}.html",'w').write(dpage(d))
     # k/all count
     ka=open(R+'/k/all.html').read(); ka=re.sub(r'\d+ דירות זמינות',f'{len(D)} דירות זמינות',ka); open(R+'/k/all.html','w').write(ka)
-    # תמונות קטנות (webp) לרשימת הדירות – נוצרות פעם אחת לכל תמונה
+    # תמונות קטנות (webp) לרשימת הדירות – נוצרות מחדש בכל פעם שהתמונה המקורית משתנה
     try:
         from PIL import Image
         import glob as _g
+        tm=S+'/thumbs.json'; TH=json.load(open(tm)) if os.path.exists(tm) else {}
         for p in _g.glob(R+'/img/[0-9]*/[0-9]*.jpg'):
-            tp=re.sub(r'/(\d+)\.jpg$',r'/t\1.webp',p)
-            if os.path.exists(tp): continue
+            tp=re.sub(r'/(\d+)\.jpg$',r'/t\1.webp',p); rel=os.path.relpath(p,R); hv=img_ver(rel)
+            if os.path.exists(tp) and TH.get(rel)==hv: continue
             try:
-                im=Image.open(p); im=im.convert('RGB'); im.thumbnail((720,720)); im.save(tp,'WEBP',quality=70,method=5)
+                im=Image.open(p); im=im.convert('RGB'); im.thumbnail((720,720)); im.save(tp,'WEBP',quality=70,method=5); TH[rel]=hv
             except Exception as e: print('thumb fail',p,e)
+        json.dump(TH,open(tm,'w'))
     except Exception as e: print('thumbs skipped',e)
     # נתוני נכס קטנים לפורטל בעלי הנכסים (במקום להוריד את כל האתר)
     os.makedirs(R+'/o/L',exist_ok=True)
-    for d in D: open(f"{R}/o/L/{d['id']}.json",'w').write(json.dumps(d,ensure_ascii=False,separators=(',',':')))
+    for d in DV: open(f"{R}/o/L/{d['id']}.json",'w').write(json.dumps(d,ensure_ascii=False,separators=(',',':')))
     # og manifest
     mf=S+'/og_manifest.json'; man=json.load(open(mf)) if os.path.exists(mf) else {}
     todo=[d for d in D if man.get(str(d['id']))!=og_sig(d) or not os.path.exists(f"{R}/img/og/p{d['id']}.jpg")]
