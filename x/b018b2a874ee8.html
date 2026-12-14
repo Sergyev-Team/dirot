@@ -166,7 +166,8 @@ textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border
 <div class="wrap">
   <div class="top">
     <div class="brand"><h1>לוח <b>קונים</b></h1><span style="display:flex;gap:8px;align-items:center"><button type="button" id="sgnT" class="fltT">החתמות</button><span class="sync" id="sync">שמור בטלפון</span></span></div>
-    <div class="mode" role="group" aria-label="מצב"><button type="button" id="mB" aria-pressed="true">קונים</button><button type="button" id="mA" aria-pressed="false">לפי דירה</button></div>
+    <div class="mode" role="group" aria-label="מצב"><button type="button" id="mB" aria-pressed="true">קונים</button><button type="button" id="mA" aria-pressed="false">לפי דירה</button><button type="button" id="mD" aria-pressed="false" hidden>הגדרת דירות</button></div>
+    <div id="defs" hidden></div>
     <div class="bar">
       <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="חיפוש לפי שם, טלפון או פרופיל" aria-label="חיפוש קונה">
       <button type="button" class="add buyersOnly" id="addBtn">+ קונה חדש</button>
@@ -657,10 +658,11 @@ function renderApt(){ if(!LNK_PULLED){LNK_PULLED=true;lnkPull();} const top=docu
     sect.append(q); }
   const back=el("button","btn","← נכס אחר"); back.type="button"; back.style.marginTop="14px"; back.onclick=()=>{ st.aid=null; QUEUE=null; $("q").value=""; st.q=""; try{history.replaceState(null,"","#a");}catch(_){} render(); }; sect.append(back); }
 function openApt(id){ st.aid=id; QUEUE=null; try{history.replaceState(null,"","#a="+id);}catch(_){} render(); scrollTo(0,0); }
-function setMode(m){ st.mode=m; $("mB").setAttribute("aria-pressed",m=="b"); $("mA").setAttribute("aria-pressed",m=="a");
+function setMode(m){ st.mode=m; $("mB").setAttribute("aria-pressed",m=="b"); $("mA").setAttribute("aria-pressed",m=="a"); $("mD").setAttribute("aria-pressed",m=="d");
+  document.body.classList.toggle("defmode",m=="d"); $("defs").hidden=m!="d"; if(m=="d"){ DEF=null; document.querySelector(".top").classList.remove("apt"); st.aid=null; QUEUE=null; renderDefs(); scrollTo(0,0); return; }
   $("q").value=""; st.q=""; $("q").placeholder=m=="a"?"מספר נכס או רחוב (למשל 354 או סלנט)":"חיפוש לפי שם, טלפון או פרופיל";
   if(m=="b"){ document.querySelector(".top").classList.remove("apt"); st.aid=null; QUEUE=null; try{history.replaceState(null,"",location.pathname+location.search);}catch(_){} } render(); }
-function render(){ if(st.mode=="a"){ renderApt(); return; } views(); setSync();
+function render(){ if(st.mode=="d"){ setSync(); if(!DEF) renderDefs(); return; } if(st.mode=="a"){ renderApt(); return; } views(); setSync();
   let r=S.buyers.filter(b=>!st.status||(b.status||"פעיל")==st.status);
   if(st.rate) r=r.filter(b=>st.rate=="ללא"?!b.rating:b.rating==st.rate);
   if(st.rooms.size) r=r.filter(wantsRooms);  r=r.filter(advMatch); asgSetup(); if(st.agent&&canAssign()) r=r.filter(b=>agentOf(b)==st.agent);
@@ -714,6 +716,61 @@ $("addForm").onsubmit=e=>{ e.preventDefault(); const phone=$("nPhone").value.rep
 if(!store.get(K_CACHE,null)) save();
 PEND.forEach(applyOp);
 st.mode="b"; st.aid=null;
+// ---- הגדרת דירות: שם דירה → מה הקונים שלה מחפשים (נשמר בלשונית "פרופילים")
+let DEF=null;
+const defName=s=>String(s||"").replace(/\s+/g," ").trim();
+const defBuyers=n=>S.buyers.filter(b=>b.profile==n&&(b.status||"פעיל")=="פעיל").length;
+function defStart(name){ const p=prof(name); DEF={isNew:!p,name:name||"",deal:p&&p.deal||"מכירה",rmin:p&&p.rmin||0,rmax:p&&(p.rmax||p.rmin)||0,budget:p&&p.budget||0,
+  el:p&&p.el||"לא משנה",pk:p&&p.pk||"לא משנה",mm:p&&p.mm||"לא משנה",hoods:String(p&&p.hoods||"").split(/[,،]/).map(s=>s.trim()).filter(Boolean),note:p&&p.note||"",code:p&&p.code||""};
+  renderDefs(); const f=$("defs").querySelector(".ed"); if(f) f.scrollIntoView({block:"start",behavior:"smooth"}); }
+function defSave(){ const v=DEF, name=defName(v.name);
+  if(!name){ toast("צריך לכתוב את שם הדירה"); return; }
+  if(isPersonal(name)){ toast("השם לא יכול להתחיל ב״אישי״"); return; }
+  if(!v.rmin){ toast("צריך לבחור חדרים"); return; }
+  if(v.isNew&&prof(name)&&prof(name).deal&&!confirm("כבר יש הגדרה בשם "+name+". להחליף אותה?")) return;
+  const op={action:"setProfile",row:0,phone:"",profile:{name,deal:v.deal,rmin:v.rmin,rmax:v.rmax,budget:v.budget,el:v.el,pk:v.pk,mm:v.mm,hoods:v.hoods.join(", "),note:v.note.trim(),code:v.code}};
+  applyOp(op); PEND.push(op); save(); DEF=null; renderDefs(); toast(name+" נשמרה"); flush(); }
+function defForm(){ const v=DEF, box=el("div","ed");
+  const draw=()=>{ box.innerHTML="";
+    box.append(el("h3",null,v.isNew?"דירה חדשה":"עריכת "+v.name));
+    const lab=(t,node)=>{ const w=el("label","dlab",t); w.append(node); return w; };
+    if(v.isNew){ const n=el("input"); n.value=v.name; n.placeholder="למשל בלפור 19"; n.oninput=()=>v.name=n.value; box.append(lab("שם הדירה (כמו שאתה שומר באנשי הקשר, בלי המילה קונה)",n)); }
+    const group=(t)=>{ const w=el("div"); w.append(el("div","lb",t)); const c=el("div","chips"); w.append(c); box.append(w); return [w,c]; };
+    const chip=(c,t,on,fn)=>{ const x=el("button","chip",t); x.type="button"; x.setAttribute("aria-pressed",on); x.onclick=()=>{ fn(); draw(); }; c.append(x); };
+    const [,dc]=group("סוג"); [["קנייה","מכירה"],["שכירות","השכרה"]].forEach(([t,k])=>chip(dc,t,v.deal==k,()=>v.deal=k));
+    const [,rc]=group("חדרים (מינימום, ואם רוצים גם מקסימום)");
+    RMS.forEach(n=>chip(rc,n==6?"6+":String(n),!!v.rmin&&n>=v.rmin&&n<=v.rmax,()=>{ if(!v.rmin||v.rmin!=v.rmax){ v.rmin=v.rmax=n; } else if(n>v.rmin) v.rmax=n; else if(n<v.rmin) v.rmin=n; else v.rmin=v.rmax=0; if(v.rmax==6) v.rmax=99; }));
+    const [,mc]=group("חובה (מה שלא מסומן – לא משנה)");
+    [["el","מעלית"],["pk","חניה"],["mm","ממ״ד"]].forEach(([k,t])=>{ const on=String(v[k]).indexOf("חובה")==0; chip(mc,t,on,()=>v[k]=on?"לא משנה":"חובה"); });
+    const [hw,hc]=group("אזור");
+    [...new Set([...v.hoods,...topHoods()])].forEach(n=>chip(hc,n,v.hoods.includes(n),()=>{ v.hoods=v.hoods.includes(n)?v.hoods.filter(x=>x!=n):v.hoods.concat(n); }));
+    const other=el("div","dadd"), oi=el("input"); oi.placeholder="אזור אחר, למשל מרכז שקט"; oi.setAttribute("aria-label","אזור אחר");
+    const ob=el("button","ghostb","הוסף"); ob.type="button"; const addHood=()=>{ const t=defName(oi.value.replace(/[,،]/g," ")); if(t&&!v.hoods.includes(t)) v.hoods.push(t); draw(); };
+    ob.onclick=addHood; oi.onkeydown=e=>{ if(e.key=="Enter"){ e.preventDefault(); addHood(); } }; other.append(oi,ob); hw.append(other);
+    const bi=el("input"); bi.inputMode="decimal"; bi.value=v.budget?(v.deal=="השכרה"?v.budget:String(v.budget/1e6)):""; bi.placeholder=v.deal=="השכרה"?"6500":"2.5";
+    bi.oninput=()=>{ const n=parseFloat(bi.value.replace(/[^\d.]/g,""))||0; v.budget=v.deal=="השכרה"?Math.round(n):(n<100?Math.round(n*1e6):Math.round(n)); };
+    box.append(lab(v.deal=="השכרה"?"תקציב חודשי עד, בשקלים (לא חובה)":"תקציב עד, במיליון ₪ (לא חובה)",bi));
+    const nt=el("input"); nt.value=v.note; nt.placeholder="למשל: המרכז השקט, קומה נמוכה"; nt.oninput=()=>v.note=nt.value; box.append(lab("הערה (לא חובה)",nt));
+    const act=el("div","dact"), ok=el("button","add","שמירה"), no=el("button","ghostb","ביטול"); ok.type=no.type="button"; ok.onclick=defSave; no.onclick=()=>{ DEF=null; renderDefs(); }; act.append(ok,no); box.append(act);
+  };
+  draw(); return box; }
+function renderDefs(){ const w=$("defs"); w.innerHTML="";
+  w.append(el("p","dhint","מגדירים כאן דירה שגייסת. כל מי ששמור באנשי הקשר כ״קונה + שם הדירה״ מקבל את ההגדרה ויוצעו לו דירות מתאימות."));
+  if(DEF) w.append(defForm()); else { const nb=el("button","add dnew","+ דירה חדשה"); nb.type="button"; nb.onclick=()=>defStart(""); w.append(nb); }
+  const defined=S.profiles.filter(p=>p.name&&!isPersonal(p.name)&&p.deal), have=new Set(defined.map(p=>p.name));
+  const wait={}; S.buyers.forEach(b=>{ const n=b.profile; if(n&&!isPersonal(n)&&!have.has(n)&&(b.status||"פעיל")=="פעיל") wait[n]=(wait[n]||0)+1; });
+  const cnt=n=>n==1?"קונה אחד":n+" קונים";
+  const W=Object.keys(wait).sort((a,b)=>wait[b]-wait[a]);
+  if(W.length){ w.append(el("h2","dsec","ממתינות להגדרה")); const c=el("div","chips"); W.forEach(n=>{ const x=el("button","chip",n+" · "+cnt(wait[n])); x.type="button"; x.onclick=()=>defStart(n); c.append(x); }); w.append(c); }
+  w.append(el("h2","dsec","דירות מוגדרות ("+defined.length+")"));
+  if(!defined.length) w.append(el("p","dhint","עוד אין. לוחצים על ״+ דירה חדשה״."));
+  const list=el("div","dlist"); defined.slice().reverse().forEach(p=>{ const c=el("div","dcard"), t=el("div","dtx"); t.append(el("b",null,p.name));
+    t.append(el("span",null,[crit(p),String(p.hoods||"")].filter(Boolean).join(" · "))); if(p.note) t.append(el("span",null,p.note));
+    const n=defBuyers(p.name); t.append(el("span","dn",n?cnt(n):"עוד אין קונים")); c.append(t);
+    const a=el("div","dbtns"), e=el("button","ghostb","עריכה"); e.type="button"; e.onclick=()=>defStart(p.name); a.append(e);
+    if(n){ const s=el("button","ghostb","לקונים"); s.type="button"; s.onclick=()=>{ setMode("b"); st.view="all"; st.q=p.name; $("q").value=p.name; render(); }; a.append(s); }
+    c.append(a); list.append(c); }); w.append(list); }
+if(!AGENT_MODE&&DATA.script){ $("mD").hidden=false; $("mD").onclick=()=>setMode("d"); }
 $("mB").onclick=()=>setMode("b"); $("mA").onclick=()=>setMode("a");
 $("q").onkeydown=e=>{ if(e.key=="Enter"&&st.mode=="a"){ const n=st.q.replace(/\D/g,""); if(n&&APTS.some(x=>x.id==n)) openApt(+n); } };
 const hm=/^#a(?:=(\d+))?$/.exec(location.hash); if(hm){ st.mode="a"; setMode("a"); if(hm[1]) openApt(+hm[1]); }
@@ -772,6 +829,24 @@ window.addEventListener("online",flush);
   },true);
 })();
 </script>
+<style id="sg-defs">
+body.defmode .wrap>*:not(.top),body.defmode .top .bar,body.defmode .top>.buyersOnly{display:none!important}
+body.defmode .top{position:static;border:0}
+#defs{display:flex;flex-direction:column;gap:12px;padding-bottom:40px}
+#defs[hidden]{display:none}
+.dhint{margin:4px 0;color:var(--muted)}
+.dnew{align-self:flex-start}
+.dlab{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:800;color:var(--muted)}
+.dlab input,.dadd input{font:inherit;font-size:16px;font-weight:400;color:var(--fg);background:var(--surface);border:1px solid var(--line);padding:10px 12px;min-height:44px;min-width:0;width:100%;box-sizing:border-box}
+.dadd{display:flex;gap:8px;margin-top:8px}.dadd input{flex:1}
+.dact{display:flex;gap:8px}.dact button{min-height:46px;padding-inline:22px}
+.dsec{font-size:15px;color:var(--muted);margin:12px 0 0}
+.dlist{display:grid;gap:10px}
+.dcard{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.dtx{display:flex;flex-direction:column;gap:2px;min-width:0}.dtx b{font-size:18px}.dtx span{color:var(--muted);font-size:14px}.dtx .dn{color:var(--fg);font-weight:700}
+.dbtns{display:flex;flex-direction:column;gap:6px;flex:none}.dbtns button{min-height:38px}
+@media (min-width:1000px){.dlist{grid-template-columns:repeat(2,minmax(0,1fr))}.ed{max-width:700px}}
+</style>
 <style id="sg-ds">
 /* sg-ds: שכבת העיצוב האחידה של משרד סרגייב ללוחות (קונים, מתווך, שיווק…).
    משנה רק מראה – צבעים, ריווח, פינות, צללים. לא נוגעת בקוד או בפעולות.
