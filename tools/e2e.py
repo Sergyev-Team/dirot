@@ -59,6 +59,10 @@ def buy_actions(pg):
     r['dbg'] = pg.evaluate("""()=>{const B=window.__KB.S().buyers;const f=x=>String(x||'').replace(/\\d/g,'9');const c={};B.forEach(b=>{const k='last:'+f(b.last)+' month:'+f(b.month);c[k]=(c[k]||0)+1});return c}""")
     r['tour_btns'] = b.count()
     if b.count(): b.first.click(); pg.wait_for_timeout(500); r['tour_form'] = pg.locator('.tourf').count()
+    # לשונית הגדרת דירות (צפייה בלבד, לא שומרים)
+    if pg.locator('#mD').is_visible():
+        pg.locator('#mD').click(); pg.wait_for_timeout(700); p = f'{OUT}/buyers_defs.png'; pg.screenshot(path=p); SHOTS.append(p)
+        r['defs'] = {'defined': pg.locator('.dcard').count(), 'waiting': pg.locator('#defs > .chips button').count()}
     return r
 def site_actions(pg):
     m = pg.evaluate("""()=>{const n=performance.getEntriesByType('navigation')[0];const l=performance.getEntriesByType('largest-contentful-paint');return {dcl:Math.round(n.domContentLoadedEventEnd),load:Math.round(n.loadEventEnd),cards:document.querySelectorAll('.list li, li.item, .card').length}}""")
