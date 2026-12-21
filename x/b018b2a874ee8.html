@@ -666,7 +666,7 @@ function setMode(m){ st.mode=m; $("mH").setAttribute("aria-pressed",m=="h"); doc
   $("q").value=""; st.q=""; $("q").placeholder=m=="a"?"מספר נכס או רחוב (למשל 354 או סלנט)":"חיפוש לפי שם, טלפון או פרופיל";
   if(m=="h"){ DEF=null; document.body.classList.remove("defmode"); $("defs").hidden=true; document.querySelector(".top").classList.remove("apt"); st.aid=null; QUEUE=null; render(); scrollTo(0,0); return; }
   if(m=="b"){ document.querySelector(".top").classList.remove("apt"); st.aid=null; QUEUE=null; try{history.replaceState(null,"",location.pathname+location.search);}catch(_){} } render(); }
-function render(){ himport(); if(st.mode=="h"){ setSync(); renderHot(); return; } if(st.mode=="d"){ setSync(); if(!DEF) renderDefs(); return; } if(st.mode=="a"){ renderApt(); return; } views(); setSync();
+function render(){ himport(); hgoogle(); if(st.mode=="h"){ setSync(); renderHot(); return; } if(st.mode=="d"){ setSync(); if(!DEF) renderDefs(); return; } if(st.mode=="a"){ renderApt(); return; } views(); setSync();
   let r=S.buyers.filter(b=>!st.status||(b.status||"פעיל")==st.status);
   if(st.rate) r=r.filter(b=>st.rate=="ללא"?!b.rating:b.rating==st.rate);
   if(st.rooms.size) r=r.filter(wantsRooms);  r=r.filter(advMatch); asgSetup(); if(st.agent&&canAssign()) r=r.filter(b=>agentOf(b)==st.agent);
@@ -798,10 +798,17 @@ async function hflush(){ const s=lsync(); if(hbusy||!s||!s.url||!HDIRTY.length) 
 async function hpull(){ const s=lsync(); if(!s||!s.url) return;
   try{ const r=await fetch(s.url+"?t="+encodeURIComponent(s.token||"")); const j=await r.json(); if(!j.data) throw 0;
     for(const [k,v] of Object.entries(j.data)) if(k.indexOf("hot_")===0&&!HDIRTY.includes(k)) try{ HOT[k]=JSON.parse(String(v)); }catch(_){}
-    HPULLED=true; HSTATE=""; hsave(); himport(); hflush(); }catch(e){ HSTATE="err"; }
+    HPULLED=true; HSTATE=""; hsave(); himport(); hgoogle(); hflush(); }catch(e){ HSTATE="err"; }
   if(st.mode=="h") renderHot(); else if(st.mode=="b") render(); }
 // פעם אחת: כל הקונים הפעילים מהחודש האחרון נכנסים ללוח. מי שכבר נוסף או הורד – לא נוגעים בו
-function hMonth(b){ const d=String(b.isNew||"").slice(0,10), l=lastOf(b); return (/^\d{4}-\d{2}-\d{2}$/.test(d)&&days(d)<=30)||(!!l&&days(l)<=30); }
+const fromContacts=b=>String(b.notes||"").includes("נוסף אוטומטית מאנשי הקשר");
+function hMonth(b){ if(!fromContacts(b)) return false; const d=String(b.isNew||"").slice(0,10), l=lastOf(b); return (/^\d{4}-\d{2}-\d{2}$/.test(d)&&days(d)<=30)||(!!l&&days(l)<=30); }
+// פעם אחת: מי שנכנס אוטומטית ללוח ולא עומד בכלל "מאנשי הקשר מהחודש האחרון" יורד, אם לא נגעו בו.
+// ייבוא אוטומטי מזוהה לפי זה שכמה רשומות נוצרו באותו רגע; מי שנוסף ידנית או עודכן נשאר
+function hgoogle(){ if(AGENT_MODE||!HPULLED||!PULLED||!HOT.hot__init||HOT.hot__google) return; let n=0;
+  const times=Object.values(HOT).filter(r=>r&&r.on&&r.t).map(r=>r.t), batch=t=>times.filter(x=>Math.abs(x-t)<2000).length>=3;
+  S.buyers.forEach(b=>{ const r=hrec(b); if(!r||!r.on||r.talk||r.stage||(r.sent||[]).length||!batch(r.t)||hMonth(b)) return; const k=hkey(b); HOT[k]=Object.assign({},r,{on:0,auto:"google"}); HDIRTY.push(k); n++; });
+  HOT.hot__google={at:today(),n}; HDIRTY.push("hot__google"); hsave(); hflush(); if(n) toast(n+" קונים שלא מאנשי הקשר מהחודש ירדו מהחמים"); }
 function hfresh(b){ const d=String(b.isNew||"").slice(0,10), from=/^\d{4}-\d{2}-\d{2}$/.test(d)&&days(d)<30?d:today(); return {on:1,added:from,until:addD(from,30),stage:0,sent:[],talk:"",t:Date.now()}; }
 function himport(){ if(AGENT_MODE||!HPULLED||!PULLED||HOT.hot__init) return; let n=0;
   S.buyers.forEach(b=>{ if((b.status||"פעיל")!="פעיל"||p9(b).length!=9||hrec(b)||!hMonth(b)) return; const k=hkey(b); HOT[k]=hfresh(b); HDIRTY.push(k); n++; });
