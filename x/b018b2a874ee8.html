@@ -1009,6 +1009,8 @@ body.hotmode .top{position:static;border:0}
 body.lite #list li.mini{list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:5px 8px;margin:0;display:block;min-width:0}
 body.lite #list li.mini.done{opacity:.65}
 body.lite #list{display:flex;flex-direction:column;gap:5px}
+body.lite #list{align-items:stretch}
+@media (min-width:900px){body.lite #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}body.lite #list>li:not(.mini){grid-column:1/-1}}
 .lsec{list-style:none;font-size:14px;font-weight:800;color:var(--muted);margin-top:8px}
 .kclose{font:inherit;font-weight:700;min-height:36px;border:1px solid var(--line);border-radius:10px;background:var(--gold-soft);color:var(--fg);cursor:pointer}
 body.nosearch .top>.bar,body.nosearch .top>.ctl,body.nosearch .top>.actf,body.nosearch .top>.adv{display:none!important}
