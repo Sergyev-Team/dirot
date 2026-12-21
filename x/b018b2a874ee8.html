@@ -538,6 +538,8 @@ function card(b){ const I=info(b); const li=el("li","card"+((b.status||"פעיל
     send.href="https://wa.me/972"+b.phone.replace(/\D/g,"").replace(/^0/,"")+"?text="+encodeURIComponent(msg); send.onclick=()=>setTimeout(()=>{ change(b,{last:today()}); nbDone(b); toast("עודכן קשר אחרון: היום"); },300); }
   else { send.removeAttribute("href"); send.setAttribute("aria-disabled","true"); send.style.opacity=.5; send.textContent=link?"אין טלפון":"אין קישור לפרופיל"; }
   r.append(send);
+  if(!AGENT_MODE&&DATA.script&&DATA.sync&&(b.status||"פעיל")=="פעיל"&&p9(b).length==9){ const on=hOn(b), h=el("button","btn hotb"+(on?" on":""),on?"בחמים ✓":"להעביר לחמים"); h.type="button"; h.setAttribute("aria-pressed",on);
+    h.onclick=()=>{ if(!on) return hAdd(b); if(!confirm("להוריד את "+b.name+" מהחמים?")) return; hput(b,{on:0}); toast(b.name+" ירד מהחמים"); render(); }; r.append(h); }
   const chat=el("a","btn","וואטסאפ"); chat.href="https://wa.me/972"+(b.phone||"").replace(/\D/g,"").replace(/^0/,""); chat.target="_blank"; chat.rel="noopener"; r.append(chat); if(window.SIGNBTN) r.append(window.SIGNBTN(b)); r.append(tourBtn(b,I,li));
   const call=el("a","btn","התקשרות"); if(b.phone){ call.href="tel:"+b.phone.replace(/[^\d+]/g,""); call.onclick=()=>setTimeout(()=>{ change(b,{last:today()}); toast("עודכן קשר אחרון: היום"); },300); } else { call.setAttribute("aria-disabled","true"); call.style.opacity=.5; } r.append(call);
   if(link){ const see=el("a","btn","הדירות שלו"); see.href=code?SITE+"#"+code:link; see.target="_blank"; see.rel="noopener"; r.append(see); }
@@ -664,7 +666,7 @@ function setMode(m){ st.mode=m; $("mH").setAttribute("aria-pressed",m=="h"); doc
   $("q").value=""; st.q=""; $("q").placeholder=m=="a"?"מספר נכס או רחוב (למשל 354 או סלנט)":"חיפוש לפי שם, טלפון או פרופיל";
   if(m=="h"){ DEF=null; document.body.classList.remove("defmode"); $("defs").hidden=true; document.querySelector(".top").classList.remove("apt"); st.aid=null; QUEUE=null; render(); scrollTo(0,0); return; }
   if(m=="b"){ document.querySelector(".top").classList.remove("apt"); st.aid=null; QUEUE=null; try{history.replaceState(null,"",location.pathname+location.search);}catch(_){} } render(); }
-function render(){ if(st.mode=="h"){ setSync(); renderHot(); return; } if(st.mode=="d"){ setSync(); if(!DEF) renderDefs(); return; } if(st.mode=="a"){ renderApt(); return; } views(); setSync();
+function render(){ himport(); if(st.mode=="h"){ setSync(); renderHot(); return; } if(st.mode=="d"){ setSync(); if(!DEF) renderDefs(); return; } if(st.mode=="a"){ renderApt(); return; } views(); setSync();
   let r=S.buyers.filter(b=>!st.status||(b.status||"פעיל")==st.status);
   if(st.rate) r=r.filter(b=>st.rate=="ללא"?!b.rating:b.rating==st.rate);
   if(st.rooms.size) r=r.filter(wantsRooms);  r=r.filter(advMatch); asgSetup(); if(st.agent&&canAssign()) r=r.filter(b=>agentOf(b)==st.agent);
@@ -787,15 +789,21 @@ const hsave=()=>{ store.set("kb_hot",HOT); store.set("kb_hot_dirty",HDIRTY); };
 function hput(b,patch){ const k=hkey(b); HOT[k]=Object.assign({},HOT[k],patch,{t:Date.now()}); if(!HDIRTY.includes(k)) HDIRTY.push(k); hsave(); hflush(); }
 let hbusy=false;
 async function hflush(){ const s=lsync(); if(hbusy||!s||!s.url||!HDIRTY.length) return; hbusy=true;
-  try{ while(HDIRTY.length){ const k=HDIRTY[0], v=JSON.stringify(HOT[k]);
-      const r=await fetch(s.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({t:s.token,set:{[k]:v}})}); const j=await r.json(); if(!j.ok) throw 0;
-      if(JSON.stringify(HOT[k])===v) HDIRTY.shift(); hsave(); } HSTATE=""; }
+  try{ while(HDIRTY.length){ const set={}; HDIRTY.slice(0,40).forEach(k=>set[k]=JSON.stringify(HOT[k]));
+      const r=await fetch(s.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({t:s.token,set})}); const j=await r.json(); if(!j.ok) throw 0;
+      HDIRTY=HDIRTY.filter(k=>!(k in set)||JSON.stringify(HOT[k])!==set[k]); hsave(); } HSTATE=""; }
   catch(e){ HSTATE="err"; } hbusy=false; if(st.mode=="h"&&HSTATE) renderHot(); }
 async function hpull(){ const s=lsync(); if(!s||!s.url) return;
   try{ const r=await fetch(s.url+"?t="+encodeURIComponent(s.token||"")); const j=await r.json(); if(!j.data) throw 0;
     for(const [k,v] of Object.entries(j.data)) if(k.indexOf("hot_")===0&&!HDIRTY.includes(k)) try{ HOT[k]=JSON.parse(String(v)); }catch(_){}
-    HPULLED=true; HSTATE=""; hsave(); hflush(); }catch(e){ HSTATE="err"; }
-  if(st.mode=="h") renderHot(); }
+    HPULLED=true; HSTATE=""; hsave(); himport(); hflush(); }catch(e){ HSTATE="err"; }
+  if(st.mode=="h") renderHot(); else if(st.mode=="b") render(); }
+// פעם אחת: כל הקונים הפעילים מהחודש האחרון נכנסים ללוח. מי שכבר נוסף או הורד – לא נוגעים בו
+function hMonth(b){ const d=String(b.isNew||"").slice(0,10), l=lastOf(b); return (/^\d{4}-\d{2}-\d{2}$/.test(d)&&days(d)<=30)||(!!l&&days(l)<=30); }
+function hfresh(b){ const d=String(b.isNew||"").slice(0,10), from=/^\d{4}-\d{2}-\d{2}$/.test(d)&&days(d)<30?d:today(); return {on:1,added:from,until:addD(from,30),stage:0,sent:[],talk:"",t:Date.now()}; }
+function himport(){ if(AGENT_MODE||!HPULLED||!PULLED||HOT.hot__init) return; let n=0;
+  S.buyers.forEach(b=>{ if((b.status||"פעיל")!="פעיל"||p9(b).length!=9||hrec(b)||!hMonth(b)) return; const k=hkey(b); HOT[k]=hfresh(b); HDIRTY.push(k); n++; });
+  HOT.hot__init={at:today(),n}; HDIRTY.push("hot__init"); hsave(); hflush(); if(n) toast(n+" קונים מהחודש האחרון נכנסו לחמים"); }
 function hAdd(b){ const d=String(b.isNew||""), from=/^\d{4}-\d{2}-\d{2}/.test(d)&&days(d.slice(0,10))<30?d.slice(0,10):today(); const old=hrec(b)||{};
   hput(b,{on:1,added:from,until:addD(from,30),stage:old.stage||0,sent:old.sent||[],talk:""}); toast(b.name+" נוסף לחמים"); render(); }
 function hStamp(){ const d=new Date(), pad=x=>String(x).padStart(2,"0"); return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()+" "+pad(d.getHours())+":"+pad(d.getMinutes()); }
@@ -805,8 +813,8 @@ function hUnsent(b){ const sent=(hrec(b)||{}).sent||[]; return info(b).m.filter(
 function hInfo(b){ const r=hrec(b), I=info(b), last=[r.talk,b.last].filter(Boolean).sort().pop()||"", since=last?days(last):null, age=days(r.added), un=hUnsent(b);
   let why="", rank=9;
   if(b.next&&b.next>today()){}
-  else if(!r.talk){ rank=0; why=age<1?"נכנס היום. להתקשר עכשיו":"בלוח "+(age==1?"מאתמול":age+" ימים")+", עוד לא דיברתם"; }
-  else if(r.talk!==today()){
+  else if(!r.talk&&!(b.last&&days(b.last)<7)){ rank=0; why=age<1?(b.isNew?"נכנס היום. להתקשר עכשיו":"עוד לא עודכן בלוח. להתקשר"):"בלוח "+(age==1?"מאתמול":age+" ימים")+", עוד לא דיברתם"; }
+  else if(r.talk!==today()&&b.last!==today()){
     if(I.nw&&un.length){ rank=1; why="נכנסה דירה חדשה בשבילו"; }
     else if(r.stage==3){ rank=2; why="איך היה הסיור?"; }
     else if(b.next){ rank=3; why=b.next<today()?"באיחור מ-"+dd(b.next):"קבעתם להיום"; }
@@ -946,6 +954,7 @@ body.hotmode .top{position:static;border:0}
 .hlog{margin:0;padding:0;list-style:none;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
 .hapt,.hpick{display:flex;align-items:center;gap:8px}.hapt input{width:22px;height:22px;flex:none;accent-color:var(--gold)}
 .hapt span,.hpick span{flex:1;min-width:0;display:flex;flex-direction:column}.hapt small,.hpick small{color:var(--muted);font-size:13px}.hsee{font-size:13px;color:var(--fg);padding:8px}
+.hotb{border-color:var(--gold)!important;background:var(--gold-soft)!important;font-weight:800}
 .hpick{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px}
 </style>
 <style id="sg-defs">
