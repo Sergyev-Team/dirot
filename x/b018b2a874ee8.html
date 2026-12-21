@@ -166,8 +166,9 @@ textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border
 <div class="wrap">
   <div class="top">
     <div class="brand"><h1>לוח <b>קונים</b></h1><span style="display:flex;gap:8px;align-items:center"><button type="button" id="sgnT" class="fltT">החתמות</button><span class="sync" id="sync">שמור בטלפון</span></span></div>
-    <div class="mode" role="group" aria-label="מצב"><button type="button" id="mB" aria-pressed="true">קונים</button><button type="button" id="mA" aria-pressed="false">לפי דירה</button><button type="button" id="mD" aria-pressed="false" hidden>הגדרת דירות</button></div>
+    <div class="mode" role="group" aria-label="מצב"><button type="button" id="mH" aria-pressed="false" hidden>חמים</button><button type="button" id="mB" aria-pressed="true">קונים</button><button type="button" id="mA" aria-pressed="false">לפי דירה</button><button type="button" id="mD" aria-pressed="false" hidden>הגדרת דירות</button></div>
     <div id="defs" hidden></div>
+    <div id="hotv" hidden></div>
     <div class="bar">
       <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="חיפוש לפי שם, טלפון או פרופיל" aria-label="חיפוש קונה">
       <button type="button" class="add buyersOnly" id="addBtn">+ קונה חדש</button>
@@ -658,11 +659,12 @@ function renderApt(){ if(!LNK_PULLED){LNK_PULLED=true;lnkPull();} const top=docu
     sect.append(q); }
   const back=el("button","btn","← נכס אחר"); back.type="button"; back.style.marginTop="14px"; back.onclick=()=>{ st.aid=null; QUEUE=null; $("q").value=""; st.q=""; try{history.replaceState(null,"","#a");}catch(_){} render(); }; sect.append(back); }
 function openApt(id){ st.aid=id; QUEUE=null; try{history.replaceState(null,"","#a="+id);}catch(_){} render(); scrollTo(0,0); }
-function setMode(m){ st.mode=m; $("mB").setAttribute("aria-pressed",m=="b"); $("mA").setAttribute("aria-pressed",m=="a"); $("mD").setAttribute("aria-pressed",m=="d");
+function setMode(m){ st.mode=m; $("mH").setAttribute("aria-pressed",m=="h"); document.body.classList.toggle("hotmode",m=="h"); $("hotv").hidden=m!="h"; $("mB").setAttribute("aria-pressed",m=="b"); $("mA").setAttribute("aria-pressed",m=="a"); $("mD").setAttribute("aria-pressed",m=="d");
   document.body.classList.toggle("defmode",m=="d"); $("defs").hidden=m!="d"; if(m=="d"){ DEF=null; document.querySelector(".top").classList.remove("apt"); st.aid=null; QUEUE=null; renderDefs(); scrollTo(0,0); return; }
   $("q").value=""; st.q=""; $("q").placeholder=m=="a"?"מספר נכס או רחוב (למשל 354 או סלנט)":"חיפוש לפי שם, טלפון או פרופיל";
+  if(m=="h"){ DEF=null; document.body.classList.remove("defmode"); $("defs").hidden=true; document.querySelector(".top").classList.remove("apt"); st.aid=null; QUEUE=null; render(); scrollTo(0,0); return; }
   if(m=="b"){ document.querySelector(".top").classList.remove("apt"); st.aid=null; QUEUE=null; try{history.replaceState(null,"",location.pathname+location.search);}catch(_){} } render(); }
-function render(){ if(st.mode=="d"){ setSync(); if(!DEF) renderDefs(); return; } if(st.mode=="a"){ renderApt(); return; } views(); setSync();
+function render(){ if(st.mode=="h"){ setSync(); renderHot(); return; } if(st.mode=="d"){ setSync(); if(!DEF) renderDefs(); return; } if(st.mode=="a"){ renderApt(); return; } views(); setSync();
   let r=S.buyers.filter(b=>!st.status||(b.status||"פעיל")==st.status);
   if(st.rate) r=r.filter(b=>st.rate=="ללא"?!b.rating:b.rating==st.rate);
   if(st.rooms.size) r=r.filter(wantsRooms);  r=r.filter(advMatch); asgSetup(); if(st.agent&&canAssign()) r=r.filter(b=>agentOf(b)==st.agent);
@@ -773,6 +775,100 @@ function renderDefs(){ const w=$("defs"); w.innerHTML="";
 if(!AGENT_MODE&&DATA.script){ $("mD").hidden=false; $("mD").onclick=()=>setMode("d"); }
 $("mB").onclick=()=>setMode("b"); $("mA").onclick=()=>setMode("a");
 $("q").onkeydown=e=>{ if(e.key=="Enter"&&st.mode=="a"){ const n=st.q.replace(/\D/g,""); if(n&&APTS.some(x=>x.id==n)) openApt(+n); } };
+// ---- קונים חמים (משרד בלבד): מי בלוח, שלב ודירות שנשלחו נשמרים בלשונית "שיווק" תחת hot_<מזהה>
+const H_STAGES=["חדש","בשיחה","קיבל דירות","בסיורים","הצעה ומו״מ"];
+let HOT=store.get("kb_hot",{}), HDIRTY=store.get("kb_hot_dirty",[]), HPULLED=false, HSTATE="";
+const H_UI={open:{},apts:{},msg:{},add:false,q:""};
+const p9=b=>String(b.phone||"").replace(/\D/g,"").slice(-9);
+function hkey(b){ let h=2166136261; for(const c of p9(b)){ h^=c.charCodeAt(0); h=Math.imul(h,16777619)>>>0; } return "hot_"+h.toString(36); }
+const hrec=b=>HOT[hkey(b)];
+const hOn=b=>{ const r=hrec(b); return !!(r&&r.on&&r.until>=today()&&(b.status||"פעיל")=="פעיל"); };
+const hsave=()=>{ store.set("kb_hot",HOT); store.set("kb_hot_dirty",HDIRTY); };
+function hput(b,patch){ const k=hkey(b); HOT[k]=Object.assign({},HOT[k],patch,{t:Date.now()}); if(!HDIRTY.includes(k)) HDIRTY.push(k); hsave(); hflush(); }
+let hbusy=false;
+async function hflush(){ const s=lsync(); if(hbusy||!s||!s.url||!HDIRTY.length) return; hbusy=true;
+  try{ while(HDIRTY.length){ const k=HDIRTY[0], v=JSON.stringify(HOT[k]);
+      const r=await fetch(s.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({t:s.token,set:{[k]:v}})}); const j=await r.json(); if(!j.ok) throw 0;
+      if(JSON.stringify(HOT[k])===v) HDIRTY.shift(); hsave(); } HSTATE=""; }
+  catch(e){ HSTATE="err"; } hbusy=false; if(st.mode=="h"&&HSTATE) renderHot(); }
+async function hpull(){ const s=lsync(); if(!s||!s.url) return;
+  try{ const r=await fetch(s.url+"?t="+encodeURIComponent(s.token||"")); const j=await r.json(); if(!j.data) throw 0;
+    for(const [k,v] of Object.entries(j.data)) if(k.indexOf("hot_")===0&&!HDIRTY.includes(k)) try{ HOT[k]=JSON.parse(String(v)); }catch(_){}
+    HPULLED=true; HSTATE=""; hsave(); hflush(); }catch(e){ HSTATE="err"; }
+  if(st.mode=="h") renderHot(); }
+function hAdd(b){ const d=String(b.isNew||""), from=/^\d{4}-\d{2}-\d{2}/.test(d)&&days(d.slice(0,10))<30?d.slice(0,10):today(); const old=hrec(b)||{};
+  hput(b,{on:1,added:from,until:addD(from,30),stage:old.stage||0,sent:old.sent||[],talk:""}); toast(b.name+" נוסף לחמים"); render(); }
+function hStamp(){ const d=new Date(), pad=x=>String(x).padStart(2,"0"); return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()+" "+pad(d.getHours())+":"+pad(d.getMinutes()); }
+const hNotes=(b,t)=>[hStamp()+" – "+t].concat((b.notes||"").split("\n").filter(s=>s.trim())).join("\n");
+function hUnsent(b){ const sent=(hrec(b)||{}).sent||[]; return info(b).m.filter(a=>!sent.includes(a.id)); }
+// למה להתקשר היום, ובאיזה סדר
+function hInfo(b){ const r=hrec(b), I=info(b), last=[r.talk,b.last].filter(Boolean).sort().pop()||"", since=last?days(last):null, age=days(r.added), un=hUnsent(b);
+  let why="", rank=9;
+  if(b.next&&b.next>today()){}
+  else if(!r.talk){ rank=0; why=age<1?"נכנס היום. להתקשר עכשיו":"בלוח "+(age==1?"מאתמול":age+" ימים")+", עוד לא דיברתם"; }
+  else if(r.talk!==today()){
+    if(I.nw&&un.length){ rank=1; why="נכנסה דירה חדשה בשבילו"; }
+    else if(r.stage==3){ rank=2; why="איך היה הסיור?"; }
+    else if(b.next){ rank=3; why=b.next<today()?"באיחור מ-"+dd(b.next):"קבעתם להיום"; }
+    else if(since>=7){ rank=4; why="שבוע בלי קשר"; } }
+  return {b,r,I,un,why,rank,since,left:-days(r.until)}; }
+function hAnswered(b,n){ const r=hrec(b); H_UI.msg[hkey(b)]=0; H_UI.open[hkey(b)]=0; hput(b,{talk:today(),stage:Math.max(r.stage||0,1)});
+  change(b,{last:today(),next:addD(today(),n),notes:hNotes(b,"ענה")}); nbDone(b); toast("נרשם. לחזור ב-"+dd(addD(today(),n))); }
+function hNoAns(b){ H_UI.msg[hkey(b)]=1; H_UI.open[hkey(b)]=0; hput(b,{talk:today()}); change(b,{next:addD(today(),1),notes:hNotes(b,"לא ענה")}); toast("נרשם. לנסות שוב מחר"); }
+const hBtn=(t,cls,fn)=>{ const x=el("button",cls||"hb",t); x.type="button"; x.onclick=fn; return x; };
+const hLink=(t,cls,href,fn)=>{ const a=el("a",cls,t); a.href=href; if(!href.startsWith("tel:")){ a.target="_blank"; a.rel="noopener"; } if(fn) a.onclick=fn; return a; };
+function hStageSel(b,r){ const s=el("select","hstage"); s.setAttribute("aria-label","שלב של "+b.name); H_STAGES.forEach((t,i)=>{ const o=el("option",null,t); o.value=i; s.append(o); }); s.value=r.stage||0; s.onchange=()=>{ hput(b,{stage:+s.value}); renderHot(); }; return s; }
+function hUpdate(x){ const b=x.b,k=hkey(b), box=el("div","hpanel");
+  const q=el("div","hrow"); q.append(el("span","hlab","ענה. לחזור:")); [["מחר",1],["3 ימים",3],["שבוע",7]].forEach(([t,n])=>q.append(hBtn(t,"hb",()=>hAnswered(b,n)))); box.append(q);
+  box.append(hBtn("לא ענה","hb wide",()=>hNoAns(b)));
+  const ta=el("textarea"); ta.id="hn_"+k; ta.rows=2; ta.placeholder="מה היה? עדכון לשבוע הזה"; ta.value=DRAFTS["h"+k]||""; ta.oninput=()=>{ DRAFTS["h"+k]=ta.value; }; box.append(ta);
+  box.append(hBtn("שמירת הערה","hb wide",()=>{ const t=ta.value.trim().replace(/\s*\n\s*/g," / "); if(!t){ ta.focus(); return; } delete DRAFTS["h"+k]; change(b,{notes:hNotes(b,t)}); toast("ההערה נשמרה"); }));
+  const hist=(b.notes||"").split("\n").map(s=>s.trim()).filter(Boolean).slice(0,3); if(hist.length){ const ul=el("ul","hlog"); hist.forEach(l=>ul.append(el("li",null,l))); box.append(ul); }
+  const out=el("div","hrow"); out.append(el("span","hlab","להוריד:")); [["קנה","קנה"],["הקפאה","בהקפאה"],["לא חם",""]].forEach(([t,s])=>out.append(hBtn(t,"hb",()=>{ if(!confirm("להוריד את "+b.name+" מהחמים?"+(s?" הסטטוס שלו יהפוך ל"+s+".":""))) return; hput(b,{on:0}); if(s) change(b,{status:s,notes:hNotes(b,"ירד מהחמים: "+t)}); else change(b,{notes:hNotes(b,"ירד מהחמים")}); toast(b.name+" ירד מהלוח"); }))); box.append(out);
+  return box; }
+function hApts(x){ const b=x.b,k=hkey(b), box=el("div","hpanel");
+  if(!(x.I.p&&x.I.p.deal&&x.I.p.rmin)){ box.append(el("p","hlab","עוד לא הוגדר מה הוא מחפש. להגדיר ואז הדירות יסוננו לבד."),editor(b,box)); return box; }
+  box.append(el("p","hlab","מחפש: "+crit(x.I.p)+(x.I.p.hoods?" · "+x.I.p.hoods:"")));
+  if(!x.I.m.length){ box.append(el("p","hlab","אין כרגע דירה שמתאימה."),hBtn("לשנות מה הוא מחפש","hb wide",()=>{ H_UI.apts[k]={edit:1}; renderHot(); })); if((H_UI.apts[k]||{}).edit) box.append(editor(b,box)); return box; }
+  const sent=x.r.sent||[], list=x.I.m.slice().sort((a,c)=>sent.includes(a.id)-sent.includes(c.id) || (String(c.first||"")>String(a.first||"")?1:-1)).slice(0,12);
+  const pick=H_UI.apts[k].pick||(H_UI.apts[k].pick=new Set(list.filter(a=>!sent.includes(a.id)).slice(0,5).map(a=>a.id)));
+  const go=el("a","hb go"); const upd=()=>{ go.textContent=pick.size?"לשלוח "+pick.size+" בוואטסאפ":"לסמן דירות לשליחה"; const chosen=list.filter(a=>pick.has(a.id));
+      if(chosen.length) go.href=waLink(b,"היי "+b.name+", כאן "+ID_SHORT+" מצוות סרגייב. דירות שמתאימות למה שחיפשת:\n\n"+chosen.map(a=>addrOf(a)+" · "+specOf(a)+" · "+money(a.price)+"\n"+SITE+"d/"+a.id+".html").join("\n\n")); else go.removeAttribute("href"); };
+  list.forEach(a=>{ const row=el("label","hapt"), cb=el("input"); cb.type="checkbox"; cb.checked=pick.has(a.id); cb.onchange=()=>{ cb.checked?pick.add(a.id):pick.delete(a.id); upd(); };
+    const tx=el("span"); tx.append(el("b",null,(addrOf(a)||"#"+a.id)+(sent.includes(a.id)?" · נשלחה":"")),el("small",null,specOf(a)+" · "+money(a.price))); row.append(cb,tx,hLink("צפייה","hsee",SITE+"d/"+a.id+".html")); box.append(row); });
+  go.target="_blank"; go.rel="noopener"; upd();
+  go.onclick=()=>{ if(!pick.size) return; const ids=[...pick]; setTimeout(()=>{ hput(b,{sent:[...new Set(sent.concat(ids))],stage:Math.max(x.r.stage||0,2),talk:today()}); delete H_UI.apts[k]; change(b,{last:today(),next:addD(today(),3),notes:hNotes(b,"נשלחו דירות: "+ids.map(i=>"#"+i).join(", "))}); nbDone(b); toast("נרשם שנשלח. לחזור בעוד 3 ימים"); },300); };
+  box.append(go); return box; }
+function hCard(x){ const b=x.b,k=hkey(b), li=el("div","hc"+(x.why?" due":""));
+  const top=el("div","htop"); top.append(el("b","hname",b.name),hStageSel(b,x.r)); li.append(top);
+  const sub=el("div","hsub"); sub.append(el("span",x.why?"hwhy":"hok",x.why||(b.next&&b.next>today()?"לחזור ב-"+dd(b.next):"דיברתם "+(x.since===0?"היום":x.since==1?"אתמול":"לפני "+x.since+" ימים")))); const c=crit(x.I.p); if(c) sub.append(" · "+c); li.append(sub);
+  const g=el("div","hgrid"); const tel=String(b.phone||"").replace(/[^\d+]/g,"");
+  g.append(hLink("התקשר","hb go","tel:"+tel,()=>setTimeout(()=>{ H_UI.open[k]=1; delete H_UI.apts[k]; renderHot(); },300)));
+  g.append(hLink("וואטסאפ","hb",waLink(b,"")));
+  g.append(hBtn(x.I.p&&x.I.p.deal&&x.I.p.rmin?"דירות "+x.un.length:"להגדיר","hb"+(x.un.length?" gold":""),()=>{ if(H_UI.apts[k]) delete H_UI.apts[k]; else { H_UI.apts[k]={}; H_UI.open[k]=0; } renderHot(); }));
+  g.append(hBtn("עדכון","hb",()=>{ H_UI.open[k]=H_UI.open[k]?0:1; delete H_UI.apts[k]; renderHot(); })); li.append(g);
+  if(H_UI.msg[k]) li.append(hLink("לשלוח לו הודעה מוכנה","hb gold wide",waLink(b,"היי "+String(b.name).split(" ")[0]+", ניסיתי להשיג אותך. "+(x.un.length?(x.un.length==1?"יש לי דירה":"יש לי "+x.un.length+" דירות")+" שמתאימות למה שחיפשת. ":"")+"מתי נוח לדבר?\n\n"+ID_SHORT+", צוות סרגייב"),()=>setTimeout(()=>{ H_UI.msg[k]=0; renderHot(); },600)));
+  if(H_UI.open[k]) li.append(hUpdate(x)); if(H_UI.apts[k]) li.append(hApts(x));
+  if(x.left<=5) li.append(hBtn((x.left<1?"היום האחרון בלוח":"עוד "+x.left+" ימים בלוח")+" · להשאיר עוד חודש","hb wide",()=>{ hput(b,{until:addD(today(),30)}); toast("נשאר עוד חודש"); renderHot(); }));
+  return li; }
+function hRecent(b){ return (b.status||"פעיל")=="פעיל"&&p9(b).length==9&&!hOn(b)&&(b.isNew||recent(b)); }
+function hPickRows(into){ into.innerHTML=""; const q=H_UI.q.replace(/[-\s]/g,"").toLowerCase();
+  let r=S.buyers.filter(b=>(b.status||"פעיל")=="פעיל"&&p9(b).length==9&&!hOn(b)&&(q?(b.name+b.phone).replace(/[-\s]/g,"").toLowerCase().includes(q):hRecent(b)));
+  r.sort((a,b)=>(!!b.isNew)-(!!a.isNew) || (lastOf(b)>lastOf(a)?1:-1) || (b.row||0)-(a.row||0));
+  if(!r.length) into.append(el("p","hlab",q?"לא נמצא קונה.":"אין קונים חדשים להוספה. אפשר לחפש כל קונה לפי שם או טלפון."));
+  r.slice(0,40).forEach(b=>{ const row=el("div","hpick"), tx=el("span"); tx.append(el("b",null,b.name),el("small",null,(b.isNew?"חדש · ":"")+(crit(prof(b.profile))||b.phone))); row.append(tx,hBtn("להוסיף","hb gold",()=>hAdd(b))); into.append(row); }); }
+function renderHot(){ const w=$("hotv"); const a=document.activeElement, fid=a&&w.contains(a)?a.id:""; w.innerHTML="";
+  const all=S.buyers.filter(hOn).map(hInfo), due=all.filter(x=>x.why).sort((a,b)=>a.rank-b.rank||a.left-b.left), ok=all.filter(x=>!x.why).sort((a,b)=>String(a.b.next||"9").localeCompare(String(b.b.next||"9")));
+  const head=el("div","hhead"); head.append(el("span","hcount",all.length+" חמים · "+due.length+" להתקשר"),hBtn(H_UI.add?"חזרה ללוח":"הוספה","hb go",()=>{ H_UI.add=!H_UI.add; H_UI.q=""; renderHot(); })); w.append(head);
+  if(HSTATE=="err") w.append(el("div","banner",HDIRTY.length?"אין חיבור. השינויים שמורים בטלפון ויעלו כשיחזור.":"אין חיבור. מוצג מה ששמור במכשיר הזה."));
+  if(H_UI.add){ const i=el("input","hq"); i.id="hq"; i.type="search"; i.placeholder="חיפוש שם או טלפון"; i.value=H_UI.q; const l=el("div"); i.oninput=()=>{ H_UI.q=i.value; hPickRows(l); }; w.append(i,l); hPickRows(l); if(fid=="hq") i.focus(); return; }
+  if(!all.length){ w.append(el("p","hlab",HPULLED?"הלוח ריק. לוחצים \"הוספה\" ובוחרים את הקונים החמים.":"טוען…")); return; }
+  const fresh=S.buyers.filter(b=>b.isNew&&hRecent(b)&&!hrec(b)).length; if(fresh) w.append(hBtn((fresh==1?"קונה חדש אחד":fresh+" קונים חדשים")+" עוד לא בלוח","hb gold wide",()=>{ H_UI.add=true; renderHot(); }));
+  if(due.length){ w.append(el("h3","hsec","להתקשר עכשיו")); due.forEach(x=>w.append(hCard(x))); }
+  else w.append(el("p","hdone","כל החמים טופלו להיום."));
+  if(ok.length){ w.append(el("h3","hsec","בטיפול")); ok.forEach(x=>w.append(hCard(x))); } }
+if(!AGENT_MODE&&DATA.script&&DATA.sync&&DATA.sync.url){ $("mH").hidden=false; $("mH").onclick=()=>{ H_UI.add=false; setMode("h"); }; window.addEventListener("online",()=>{ hflush(); hpull(); });
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&st.mode=="h") hpull(); }); hpull(); if(location.hash==="#hot") setMode("h"); }
 const hm=/^#a(?:=(\d+))?$/.exec(location.hash); if(hm){ st.mode="a"; setMode("a"); if(hm[1]) openApt(+hm[1]); }
 render(); pull();
 window.addEventListener("online",flush);
@@ -829,6 +925,29 @@ window.addEventListener("online",flush);
   },true);
 })();
 </script>
+<style id="sg-hot">
+@media (max-width:420px){.mode button{padding:6px 4px;font-size:14px;white-space:nowrap}}
+body.hotmode .wrap>*:not(.top):not(#hotv),body.hotmode .top .bar,body.hotmode .top>.buyersOnly{display:none!important}
+body.hotmode .top{position:static;border:0}
+#hotv{display:flex;flex-direction:column;gap:8px;padding-bottom:40px}#hotv[hidden]{display:none}
+.hhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.hcount{font-size:18px;font-weight:800}
+.hsec{font-size:14px;color:var(--muted);margin:8px 0 0}.hlab,.hdone{margin:0;font-size:14px;color:var(--muted)}
+.hc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.hc.due{border-inline-start:4px solid var(--gold)}
+.htop{display:flex;align-items:center;gap:8px}.hname{font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hotv select.hstage{font:inherit;font-size:13px;font-weight:700;color:var(--fg);background:var(--gold-soft);border:0;border-radius:99px;padding:4px 10px;width:auto;min-height:32px}
+.hsub{font-size:14px;color:var(--muted)}.hwhy{color:var(--fg);font-weight:800}.hok{font-weight:700}
+.hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#hotv .hb{font:inherit;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);text-decoration:none;cursor:pointer}
+#hotv .hb.go{background:var(--gold);border-color:var(--gold);color:var(--ink-on)}#hotv .hb.gold{background:var(--gold-soft);border-color:var(--gold)}#hotv .hb.wide{width:100%;box-sizing:border-box}
+.hpanel{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:8px}
+.hrow{display:flex;gap:6px;align-items:center}.hrow .hb{flex:1}
+#hotv textarea,#hotv .hq{font:inherit;font-size:16px;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;box-sizing:border-box;min-height:44px}
+.hlog{margin:0;padding:0;list-style:none;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.hapt,.hpick{display:flex;align-items:center;gap:8px}.hapt input{width:22px;height:22px;flex:none;accent-color:var(--gold)}
+.hapt span,.hpick span{flex:1;min-width:0;display:flex;flex-direction:column}.hapt small,.hpick small{color:var(--muted);font-size:13px}.hsee{font-size:13px;color:var(--fg);padding:8px}
+.hpick{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px}
+</style>
 <style id="sg-defs">
 body.defmode .wrap>*:not(.top),body.defmode .top .bar,body.defmode .top>.buyersOnly{display:none!important}
 body.defmode .top{position:static;border:0}
